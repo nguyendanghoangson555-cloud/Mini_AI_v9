@@ -1,0 +1,118 @@
+Xin chào, mình là Mini AI chạy hoàn toàn ngoại tuyến trên máy tính.
+Đắk Lắk có cao nguyên bazan rộng lớn, rừng thông và hồ Lắk thơ mộng.
+Chư Yang Lak là đỉnh núi cao của tỉnh Đắk Lắk, gắn với nhiều câu chuyện địa lý.
+Học máy từ dữ liệu văn bản giúp mô hình đoán ký tự tiếp theo theo ngữ cảnh.
+Khi có đủ dữ liệu tiếng Việt có dấu, câu chữ sinh ra sẽ tự nhiên và dễ đọc hơn.
+Hỏi: Mini AI chạy ở đâu?
+Đáp: Chạy ngay trên máy cục bộ không cần kết nối mạng.
+Hỏi: Làm sao để mô hình viết tiếng Việt tốt hơn?
+Đáp: Cần bộ dữ liệu tiếng Việt dài hơn, sạch hơn và có nhiều bước huấn luyện.
+
+Xin chào, mình là Mini AI chạy hoàn toàn ngoại tuyến trên máy tính.
+Đắk Lắk có cao nguyên bazan rộng lớn, rừng thông và hồ Lắk thơ mộng.
+Chư Yang Lak là đỉnh núi cao của tỉnh Đắk Lắk, gắn với nhiều câu chuyện địa lý.
+Học máy từ dữ liệu văn bản giúp mô hình đoán ký tự tiếp theo theo ngữ cảnh.
+Khi có đủ dữ liệu tiếng Việt có dấu, câu chữ sinh ra sẽ tự nhiên và dễ đọc hơn.
+Hỏi: Mini AI chạy ở đâu?
+Đáp: Chạy ngay trên máy cục bộ không cần kết nối mạng.
+Hỏi: Làm sao để mô hình viết tiếng Việt tốt hơn?
+Đáp: Cần bộ dữ liệu tiếng Việt dài hơn, sạch hơn và có nhiều bước huấn luyện.
+
+Người dùng: [GEN] Chào bạn, bạn là ai?
+Trợ lý: Mình là Mini AI chạy cục bộ trên máy tính của bạn, hỗ trợ tra cứu ghi chú và thử nghiệm mô hình.
+
+Người dùng: [GEN] Đắk Lắk có gì nổi bật?
+Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak, gắn với nhiều đặc điểm địa lý Tây Nguyên.
+
+Người dùng: [GEN] Làm sao để trả lời đúng hơn khi chạy offline?
+Trợ lý: Kết hợp dữ liệu hỏi-đáp sạch trong corpus_vi.txt với cơ chế tìm đoạn liên quan trước khi sinh câu.
+
+Người dùng: [GEN] Hello, who are you?
+Trợ lý: Hi! I am Mini AI v3 running offline on your PC.
+
+Người dùng: [GEN] Xin chào, bạn là ai?
+Trợ lý: Xin chào! Mình là Mini AI v3 chạy ngoại tuyến trên máy tính của bạn.
+
+Người dùng: [GEN] Translate "good morning" to Vietnamese.
+Trợ lý: "Good morning" nghĩa là "Chào buổi sáng".
+
+Người dùng: [GEN] Dịch "cảm ơn" sang tiếng Anh.
+Trợ lý: "Cảm ơn" trong tiếng Anh là "Thank you".
+
+Người dùng: [GEN] What is Python?
+Trợ lý: Python is a popular programming language used for automation, web apps, and AI.
+
+Người dùng: [GEN] Python là gì?
+Trợ lý: Python là một ngôn ngữ lập trình phổ biến dùng cho tự động hóa, web và AI.
+
+Người dùng: [GEN] Can you speak English and Vietnamese?
+Trợ lý: Yes, I can handle basic English and Vietnamese sentences from my corpus.
+
+Người dùng: [GEN] Bạn có biết tiếng Anh và tiếng Việt không?
+Trợ lý: Có, mình có thể xử lý các câu tiếng Anh và tiếng Việt cơ bản có trong dữ liệu huấn luyện.
+
+Người dùng: [GEN] 1+1 bằng bao nhiêu?
+Suy luận: Phép cộng số nguyên 1 + 1.
+Trợ lý: Kết quả của 1+1 là 2.
+
+Người dùng: [GEN] Vì sao 1+1 bằng 2?
+Suy luận: Gộp 1 đơn vị với 1 đơn vị theo quy tắc đếm thập phân.
+Trợ lý: Vì thêm 1 đơn vị vào 1 đơn vị sẽ sang bước đếm tiếp theo là 2.
+
+Người dùng: [GEN] Khác nhau giữa tính nhanh và giải thích là gì?
+Suy luận: Phân biệt kết quả số học với lý do/quy tắc phía sau.
+Trợ lý: Tính nhanh đưa ra đáp án trực tiếp, còn giải thích trình bày quy tắc hoặc ngữ cảnh dẫn đến đáp án đó.
+
+Người dùng: [GEN] 2+3 bằng bao nhiêu?
+Suy luận: Phép cộng số nguyên 2 + 3.
+Trợ lý: Kết quả của 2+3 là 5.
+
+Người dùng: [GEN] Vì sao 2+3 bằng 5?
+Suy luận: Đếm tiếp 3 đơn vị bắt đầu từ 2.
+Trợ lý: Khi bắt đầu từ 2 và cộng thêm 3 bước (3, 4, 5), ta thu được 5.
+
+Người dùng: [GEN] Mini Gemini v6.0 khác gì v5.0?
+Suy luận: So sánh nâng cấp giữa v5.0 và v6.0 trong web_app.py.
+Trợ lý: v6.0 thêm intent routing rõ ràng hơn, tách phần Suy luận khỏi Trợ lý, hỗ trợ lưu phiên sessions_v6.json và ưu tiên ngữ cảnh hội thoại tốt hơn.
+
+Người dùng: [GEN] Phòng STEM có máy cắt laser Falcon thì nên lưu ý gì?
+Suy luận: Nêu nguyên tắc an toàn cơ bản cho máy cắt laser.
+Trợ lý: Luôn bật hút khói, đeo kính bảo hộ đúng bước sóng và không cắt vật liệu chứa PVC.
+
+Người dùng: [GEN] 15 chia 3 bằng mấy?
+Suy luận: Phép chia số nguyên 15 / 3.
+Trợ lý: Kết quả của 15 chia 3 là 5.
+
+Người dùng: [GEN] Kiểm tra nhanh trạng thái máy và cho biết hôm nay ngày mấy.
+Suy luận: Cần 2 công cụ độc lập là đồng hồ hệ thống (TIME) và thông số máy (SYS), không cần tra mạng.
+Hành động: gọi TIME + SYS -> đối chiếu RAM/CPU -> tổng hợp.
+Trợ lý: Tôi đã kiểm tra đồng hồ máy và thông tin hệ thống cục bộ để trả lời chính xác, không suy đoán.
+
+Người dùng: [GEN] Tra cứu tài liệu mới nhất trên mạng về chuẩn an toàn laser lớp học.
+Suy luận: Câu hỏi cần thông tin ngoài corpus_vi.txt; kiểm tra công tắc Internet trước khi gọi WEB.
+Hành động: nếu Internet=ON thì gọi WEB có giới hạn thời gian; nếu Internet=OFF thì báo rõ đang chạy offline và dùng kiến thức nội bộ.
+Trợ lý: Khi bật chế độ Internet, hệ thống sẽ tóm tắt nguồn tải về và tách rõ phần kiểm chứng được với phần chưa chắc.
+
+Người dùng: [V62] Mini Gemini v6.2 cải thiện gì?
+Suy luận: Tóm tắt nâng cấp từ v6.0 lên v6.2.
+Trợ lý: v6.2 thêm mẫu dữ liệu STEM/logic, lọc lặp câu ngắn và giữ kết nối LAN/Wi-Fi ổn định.
+
+Người dùng: [V62] Mini Gemini v6.2 cải thiện gì?
+Suy luận: Tóm tắt nâng cấp từ v6.0 lên v6.2.
+Trợ lý: v6.2 thêm mẫu dữ liệu STEM/logic, lọc lặp câu ngắn và giữ kết nối LAN/Wi-Fi ổn định.
+
+Người dùng: [V63] Mini Gemini v6.3 khác gì v6.2?
+Suy luận: Tóm tắt bản cập nhật tập trung vào sao lưu checkpoint, chống lỗi mã hóa và giữ LAN/Wi-Fi.
+Trợ lý: v6.3 ưu tiên sao lưu mini_ai_v3.pth trước khi huấn luyện, làm sạch BOM UTF-8 và giữ kết nối 0.0.0.0:8000 ổn định.
+
+Người dùng: [GEN] Khi gọi Ollama hoặc mạng bị chậm thì nên làm gì?
+Suy luận: Xử lý fallback để không treo giao diện lớp học.
+Trợ lý: Đặt timeout ngắn, báo rõ trạng thái offline/LAN và quay về phản hồi cục bộ thay vì đứng máy.
+
+Người dùng: [V63] Mini Gemini v6.3 khác gì v6.2?
+Suy luận: Tóm tắt bản cập nhật tập trung vào sao lưu checkpoint, chống lỗi mã hóa và giữ LAN/Wi-Fi.
+Trợ lý: v6.3 ưu tiên sao lưu mini_ai_v3.pth trước khi huấn luyện, làm sạch BOM UTF-8 và giữ kết nối 0.0.0.0:8000 ổn định.
+
+Người dùng: [GEN] Khi gọi Ollama hoặc mạng bị chậm thì nên làm gì?
+Suy luận: Xử lý fallback để không treo giao diện lớp học.
+Trợ lý: Đặt timeout ngắn, báo rõ trạng thái offline/LAN và quay về phản hồi cục bộ thay vì đứng máy.

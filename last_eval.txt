@@ -1,0 +1,22 @@
+=== 1. RAG BM25 Evaluation ===
+[PASS] RAG: Đắk Lắk có gì nổi bật? -> corpus_vi.txt (score=10.942)
+[PASS] RAG: Buôn Ma Thuột có gì nổi bật? -> corpus_vi.txt (score=14.964)
+[PASS] RAG: an toàn máy cắt laser Falcon -> corpus_vi.txt (score=18.604)
+[PASS] RAG: RAG Mini Gemini v7.2 -> corpus_vi.txt (score=7.712)
+
+=== 2. Agent Tool Routing Evaluation ===
+[PASS] TOOL: kiểm tra cú pháp web_app.py -> ['check_python_syntax(web_app.py)']
+[PASS] TOOL: bây giờ là mấy giờ rồi? -> ['get_time']
+[PASS] TOOL: ổ cứng còn bao nhiêu dung lượng? -> ['get_system_info']
+[PASS] TOOL: Hôm nay mình học về hệ thống mạng rất vui -> []
+[PASS] TOOL: Kể cho mình nghe một câu chuyện ngắn -> []
+
+=== 3. Local Model Evaluation ===
+[PASS] v3 (9.24s): Đắk Lắk có gì nổi bật? -> Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak, gắn với nhiều đặc điểm địa lý Tây 
+[PASS] v3 (3.52s): Buôn Ma Thuột có gì nổi bật? -> Trợ lý: Buôn Ma Thuột là thành phố tỉnh lỵ của Đắk Lắk, được mệnh danh là phần Suy luận khỏi Trợ lý,
+[PASS] v3 (0.88s): Chào bạn, bạn là ai? -> Trợ lý: Mình là Mini AI chạy cục bộ trên máy tính của bạn, hỗ trợ tra cứu ghi chú và thử nghiệm mô h
+[PASS] word-v4 (0.26s): Đắk Lắk có gì nổi bật? -> Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak, gắn với nhiều đặc điểm địa lý Tây 
+[FAIL] word-v4 (0.16s): Buôn Ma Thuột có gì nổi bật? -> Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak, gắn với nhiều đặc điểm địa lý Tây 
+[PASS] word-v4 (0.14s): Chào bạn, bạn là ai? -> Trợ lý: Mình là Mini AI chạy cục bộ trên máy tính của bạn, hỗ trợ tra cứu ghi chú và thử nghiệm mô h
+
+=== SUMMARY: 14/15 PASSED ===

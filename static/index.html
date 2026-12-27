@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Gemini Local AI</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-sidebar: #141720;
+      --bg-card: #1a1e2a;
+      --bg-input: #171b26;
+      --bg-user: #1f3b64;
+      --border: #2a3040;
+      --text: #eef1f7;
+      --text-dim: #9aa4b8;
+      --accent: #4c8dff;
+      --accent-hover: #649dff;
+      --green: #2ecc71;
+      --yellow: #f1c40f;
+      --red: #ff5c6c;
+      --radius: 12px;
+      --mono: Consolas, "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body { display: flex; overflow: hidden; }
+
+    /* Sidebar */
+    aside {
+      width: 270px;
+      min-width: 270px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.2s ease;
+      z-index: 20;
+    }
+    aside.collapsed { margin-left: -270px; }
+
+    .sb-header {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, #4c8dff, #7b61ff);
+      box-shadow: 0 0 8px rgba(76,141,255,0.6);
+    }
+    .sb-new {
+      margin: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .sb-new:hover { background: var(--accent-hover); }
+
+    .sb-search {
+      margin: 0 12px 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .sb-search:focus { border-color: var(--accent); }
+
+    .sb-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sb-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-dim);
+      border: 1px solid transparent;
+    }
+    .sb-item:hover { background: var(--bg-card); color: var(--text); }
+    .sb-item.active { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .sb-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .sb-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+      opacity: 0;
+    }
+    .sb-item:hover .sb-del { opacity: 1; }
+    .sb-del:hover { color: var(--red); }
+
+    .sb-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red);
+    }
+    .dot.on { background: var(--green); box-shadow: 0 0 6px rgba(46,204,113,0.6); }
+
+    .btn-sm {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-sm:hover { border-color: var(--accent); }
+    .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-sm.danger:hover { border-color: var(--red); color: var(--red); }
+
+    /* Main */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+    header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-sidebar);
+    }
+    .icon-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    select.model-sel {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 13px;
+      max-width: 260px;
+      outline: none;
+    }
+    .header-spacer { flex: 1; }
+    .warn-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(241,196,15,0.14);
+      color: var(--yellow);
+      border: 1px solid rgba(241,196,15,0.4);
+      display: none;
+    }
+    .warn-pill.show { display: inline-block; }
+
+    /* Chat area */
+    #chatLog {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+    .welcome {
+      max-width: 720px;
+      margin: auto;
+      text-align: center;
+      padding: 20px;
+    }
+    .welcome h1 {
+      font-size: 26px;
+      margin: 0 0 8px;
+      background: linear-gradient(90deg, #6ea8ff, #b388ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .welcome p { color: var(--text-dim); margin: 0 0 20px; font-size: 14px; }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      text-align: left;
+    }
+    .mode-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .mode-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .mode-card .mc-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .mode-card .mc-model { font-size: 11px; color: var(--accent); font-family: var(--mono); margin-bottom: 6px; }
+    .mode-card .mc-desc { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.assistant { align-items: flex-start; }
+
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.6;
+      font-size: 14.5px;
+      max-width: 88%;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+    .msg-row.user .bubble {
+      background: var(--bg-user);
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+    .msg-row.assistant .bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble p { margin: 0 0 8px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul, .bubble ol { margin: 4px 0 8px; padding-left: 22px; }
+    .bubble h1, .bubble h2, .bubble h3 { margin: 10px 0 6px; line-height: 1.3; }
+    .bubble blockquote {
+      margin: 6px 0; padding: 6px 12px;
+      border-left: 3px solid var(--accent);
+      background: rgba(76,141,255,0.08);
+      border-radius: 0 6px 6px 0;
+    }
+    .bubble code.inline {
+      font-family: var(--mono);
+      background: rgba(255,255,255,0.09);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    .code-wrap {
+      margin: 8px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b0d12;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      background: #141824;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+    .code-copy {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .code-copy:hover { border-color: var(--accent); }
+    .code-wrap pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg-img {
+      max-width: 240px;
+      max-height: 200px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: block;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .msg-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 0 4px;
+    }
+    .msg-action {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 4px;
+    }
+    .msg-action:hover { color: var(--text); }
+
+    .cursor-blink::after {
+      content: "▋";
+      display: inline-block;
+      margin-left: 2px;
+      animation: blink 0.9s infinite;
+      color: var(--accent);
+    }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 8px 16px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-sidebar);
+    }
+    .composer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .pill:hover { color: var(--text); border-color: var(--accent); }
+    .pill.active {
+      background: rgba(76,141,255,0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .img-preview-strip {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .img-preview-strip.show { display: flex; }
+    .img-thumb {
+      position: relative;
+      display: inline-block;
+    }
+    .img-thumb img {
+      height: 64px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .img-thumb button {
+      position: absolute;
+      top: -6px; right: -6px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .input-box:focus-within { border-color: var(--accent); }
+    .input-box.dragover { border: 2px dashed var(--accent); background: rgba(76,141,255,0.08); }
+    textarea#prompt {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      resize: none;
+      max-height: 160px;
+      min-height: 24px;
+      line-height: 1.45;
+      padding: 4px 2px;
+    }
+    .send-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .send-btn:hover { background: var(--accent-hover); }
+    .send-btn.stop { background: var(--red); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { margin: 0; font-size: 17px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    .field label { color: var(--text-dim); display: flex; justify-content: space-between; }
+    .field input, .field select, .field textarea {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    #toast.show { display: block; }
+
+    @media (max-width: 760px) {
+      aside { position: fixed; top: 0; bottom: 0; left: 0; }
+      aside.collapsed { margin-left: -270px; }
+    }
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="sb-header">
+      <div class="brand"><span class="brand-dot"></span>Mini Gemini Local</div>
+      <button class="icon-btn" id="closeSb" title="Ẩn thanh bên">✕</button>
+    </div>
+    <button class="sb-new" id="newChatBtn">＋ Cuộc trò chuyện mới</button>
+    <input class="sb-search" id="searchInput" placeholder="Tìm lịch sử..." />
+    <div class="sb-list" id="sessionList"></div>
+    <div class="sb-footer">
+      <div class="status-row">
+        <span class="badge"><span class="dot" id="ollamaDot"></span><span id="ollamaState">Đang kiểm tra...</span></span>
+        <button class="btn-sm primary" id="startOllamaBtn" style="display:none;">Bật</button>
+      </div>
+      <div class="status-row" style="color:var(--text-dim);">
+        <span id="ramLoaded">RAM: trống</span>
+        <button class="btn-sm danger" id="unloadBtn" title="Giải phóng model khỏi RAM">Xả RAM</button>
+      </div>
+      <div class="status-row" style="color:var(--text-dim);font-size:11px;">
+        <span id="pthInfo">mini_ai_v3.pth: ...</span>
+        <span>Offline</span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <button class="icon-btn" id="toggleSb" title="Lịch sử">☰</button>
+      <select class="model-sel" id="modelSelect" title="Chọn model Ollama"></select>
+      <span class="warn-pill" id="heavyWarn">⚠ Model nặng (~6.6GB) có thể chậm trên RAM 8GB</span>
+      <div class="header-spacer"></div>
+      <button class="icon-btn" id="exportBtn" title="Xuất hội thoại Markdown">⬇ Xuất .md</button>
+      <label class="icon-btn" style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="Bật/tắt RAG từ corpus_vi.txt và notes/"><input type="checkbox" id="useRagToggle" checked /> RAG</label>
+      <label class="icon-btn" style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="Bật/tắt công cụ tự chủ (Agent)"><input type="checkbox" id="useToolsToggle" checked /> Tools</label>
+      <button class="icon-btn" id="notesBtn" title="Quản lý ghi chú RAG (notes/)">📝 Ghi chú</button>
+      <button class="icon-btn" id="settingsBtn" title="Cài đặt AI">⚙ Cài đặt</button>
+    </header>
+
+    <div id="chatLog"></div>
+
+    <div class="composer-wrap">
+      <div class="composer-inner">
+        <div class="mode-pills" id="modePills"></div>
+        <div class="img-preview-strip" id="imgPreview"></div>
+        <div class="input-box" id="dropZone">
+          <input type="file" id="imgInput" accept="image/*" hidden multiple />
+          <button class="icon-btn" id="attachBtn" title="Đính kèm ảnh (tự chuyển sang moondream)">🖼️</button>
+          <textarea id="prompt" rows="1" placeholder="Nhập tin nhắn... (Enter gửi, Shift+Enter xuống dòng, Ctrl+V dán ảnh)"></textarea>
+          <button class="send-btn" id="sendBtn">Gửi</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h2>Cài đặt AI Local (tối ưu i3-3210 / 8GB RAM)</h2>
+      <div class="field">
+        <label>Nhiệt độ sáng tạo (Temperature) <span id="tempVal">0.7</span></label>
+        <input type="range" id="optTemp" min="0" max="1.5" step="0.1" value="0.7" />
+      </div>
+      <div class="field">
+        <label>Bộ nhớ ngữ cảnh (num_ctx)</label>
+        <select id="optCtx">
+          <option value="1024">1024 (Tiết kiệm RAM nhất)</option>
+          <option value="2048" selected>2048 (Cân bằng - Khuyên dùng)</option>
+          <option value="3072">3072 (Tốt cho lập trình)</option>
+          <option value="4096">4096 (Tốn RAM hơn)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Số luồng CPU (num_thread)</label>
+        <select id="optThreads">
+          <option value="2">2 luồng (máy đỡ lag)</option>
+          <option value="3">3 luồng</option>
+          <option value="4" selected>4 luồng (tối đa i3-3210)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>System Prompt tùy chỉnh (để trống = dùng mặc định của chế độ)</label>
+        <textarea id="optSys" rows="3" placeholder="Ví dụ: Luôn trả lời như gia sư toán học kiên nhẫn..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" id="resetSettingsBtn">Mặc định</button>
+        <button class="btn-sm primary" id="saveSettingsBtn">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="notesModal">
+    <div class="modal" style="max-width:620px;">
+      <h2>Ghi chú RAG (thư mục notes/)</h2>
+      <div class="field">
+        <label>Danh sách tệp (.txt, .md, .docx, .pdf) — lọc theo tag:</label>
+        <input type="text" id="noteTagFilter" placeholder="ví dụ: ioe, van, ai (để trống = tất cả)" style="width:100%;padding:6px 8px;margin-bottom:6px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+        <div id="notesList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;"></div>
+      </div>
+      <div class="field">
+        <label>Tên tệp (.txt hoặc .md)</label>
+        <input type="text" id="noteName" placeholder="ví dụ: ghi_chu_moi.md" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      </div>
+      <div class="field">
+        <label>Nội dung</label>
+        <textarea id="noteContent" rows="7" placeholder="Nhập nội dung ghi chú để AI tự tra cứu qua RAG BM25..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" id="viewEvalBtn" title="Xem kết quả eval_mini_ai.py gần nhất">📊 Eval</button>
+        <button class="btn-sm" id="appendCorpusBtn" title="Thêm nội dung ô trên vào corpus_vi.txt">➕ Vào corpus</button>
+        <button class="btn-sm" id="trainWordBtn" title="Chạy train_word_v4.py nền (250 bước)">⚡ Train v4</button>
+        <button class="btn-sm danger" id="deleteNoteBtn">Xóa tệp</button>
+        <button class="btn-sm" id="closeNotesBtn">Đóng</button>
+        <button class="btn-sm primary" id="saveNoteBtn">Lưu ghi chú</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const state = {
+      status: null,
+      modes: [],
+      models: [],
+      sessions: [],
+      currentId: null,
+      currentMode: "fast",
+      currentModel: "qwen2.5:1.5b",
+      messages: [],
+      pendingImages: [], // [{ dataUrl, base64 }]
+      controller: null,
+      settings: JSON.parse(localStorage.getItem("mini_ai_settings") || "null") || {
+        temperature: 0.7,
+        num_ctx: 2048,
+        num_thread: 4,
+        system_prompt: ""
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const chatLog = $("chatLog");
+    const promptEl = $("prompt");
+    const sendBtn = $("sendBtn");
+    const modelSelect = $("modelSelect");
+    const modePills = $("modePills");
+    const sessionList = $("sessionList");
+    const imgPreview = $("imgPreview");
+
+    let toastTimer = null;
+    function toast(msg, ms = 3200) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function renderMarkdown(raw) {
+      const text = String(raw || "");
+      const blocks = [];
+      const withPlaceholders = text.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        const safeLang = escapeHtml(lang || "code");
+        const safeCode = escapeHtml(code.replace(/\n$/, ""));
+        blocks.push(
+          `<div class="code-wrap"><div class="code-head"><span>${safeLang}</span><button class="code-copy" data-code="${idx}">Copy</button></div><pre><code>${safeCode}</code></pre></div>`
+        );
+        blocks[idx + "_raw"] = code.replace(/\n$/, "");
+        return `\x00CODE_${idx}\x00`;
+      });
+
+      const lines = escapeHtml(withPlaceholders).split("\n");
+      let html = "";
+      let inList = false;
+      for (let line of lines) {
+        if (/^\x00CODE_\d+\x00$/.test(line.trim())) {
+          if (inList) { html += "</ul>"; inList = false; }
+          const idx = Number(line.trim().match(/\d+/)[0]);
+          html += blocks[idx];
+          continue;
+        }
+        const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          if (inList) { html += "</ul>"; inList = false; }
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${inlineMd(hMatch[2])}</h${lvl}>`;
+          continue;
+        }
+        if (/^>\s?/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<blockquote>${inlineMd(line.replace(/^>\s?/, ""))}</blockquote>`;
+          continue;
+        }
+        const liMatch = line.match(/^[-*]\s+(.+)$/);
+        if (liMatch) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${inlineMd(liMatch[1])}</li>`;
+          continue;
+        }
+        if (inList && line.trim() === "") {
+          html += "</ul>"; inList = false; continue;
+        }
+        if (line.trim() === "") {
+          html += "";
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p>${inlineMd(line)}</p>`;
+        }
+      }
+      if (inList) html += "</ul>";
+      return { html, blocks };
+    }
+
+    function inlineMd(s) {
+      return s
+        .replace(/`([^`]+)`/g, '<code class="inline">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function attachCodeCopy(container, blocks) {
+      container.querySelectorAll(".code-copy").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = btn.dataset.code;
+          const raw = blocks[idx + "_raw"] || "";
+          navigator.clipboard.writeText(raw).then(() => {
+            btn.textContent = "Đã copy!";
+            setTimeout(() => (btn.textContent = "Copy"), 1500);
+          });
+        });
+      });
+    }
+
+    function isVisionModel(name) {
+      const l = (name || "").toLowerCase();
+      return ["moondream", "llava", "vision", "minicpm-v", "gemma3", "bakllava"].some(k => l.includes(k));
+    }
+
+    function updateHeavyWarning() {
+      const info = state.models.find(m => m.name === state.currentModel);
+      $("heavyWarn").classList.toggle("show", !!(info && info.heavy));
+    }
+
+    function renderModePills() {
+      modePills.innerHTML = "";
+      state.modes.forEach(m => {
+        const b = document.createElement("button");
+        b.className = "pill" + (state.currentMode === m.id ? " active" : "");
+        b.textContent = `${m.icon} ${m.label}`;
+        b.title = `${m.model} — ${m.description}`;
+        b.addEventListener("click", () => selectMode(m.id));
+        modePills.appendChild(b);
+      });
+    }
+
+    function renderModelSelect() {
+      modelSelect.innerHTML = "";
+      state.models.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.name;
+        const tag = m.vision ? " [Ảnh]" : (m.heavy ? " [Nặng]" : "");
+        opt.textContent = m.label || `${m.name} (${m.size_gb} GB)${tag}`;
+        if (m.name === state.currentModel) opt.selected = true;
+        modelSelect.appendChild(opt);
+      });
+      if (!state.models.some(m => m.name === state.currentModel) && state.models.length) {
+        state.currentModel = state.models[0].name;
+      }
+      updateHeavyWarning();
+    }
+
+    function selectMode(modeId) {
+      const m = state.modes.find(x => x.id === modeId);
+      if (!m) return;
+      state.currentMode = modeId;
+      state.currentModel = m.model;
+      state.settings.temperature = m.temperature;
+      state.settings.num_ctx = m.num_ctx;
+      if (modelSelect.querySelector(`option[value="${CSS.escape(m.model)}"]`)) {
+        modelSelect.value = m.model;
+      }
+      renderModePills();
+      updateHeavyWarning();
+      if (state.messages.length === 0) renderWelcome();
+      toast(`Đã chuyển sang: ${m.icon} ${m.label} (${m.model})`, 2000);
+    }
+
+    function renderWelcome() {
+      chatLog.innerHTML = `
+        <div class="welcome">
+          <h1>Xin chào! Tôi là Mini Gemini Local AI</h1>
+          <p>Chạy hoàn toàn offline trên máy bạn (${state.status?.ollama_models_dir || "E:\\OllamaModels"}). Chọn nhanh một chế độ hoặc gõ câu hỏi bên dưới:</p>
+          <div class="mode-grid">
+            ${state.modes.map(m => `
+              <div class="mode-card" data-mode="${m.id}">
+                <div class="mc-title">${m.icon} ${escapeHtml(m.label)}</div>
+                <div class="mc-model">${escapeHtml(m.model)}</div>
+                <div class="mc-desc">${escapeHtml(m.description)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      chatLog.querySelectorAll(".mode-card").forEach(card => {
+        card.addEventListener("click", () => {
+          selectMode(card.dataset.mode);
+          promptEl.focus();
+        });
+      });
+    }
+
+    function createMsgElement(msg, index, streaming = false) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${msg.role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble" + (streaming ? " cursor-blink" : "");
+
+      if (msg.role === "user") {
+        if (msg.previewUrls && msg.previewUrls.length) {
+          msg.previewUrls.forEach(url => {
+            const img = document.createElement("img");
+            img.src = url;
+            img.className = "msg-img";
+            bubble.appendChild(img);
+          });
+        } else if (msg.has_image) {
+          const note = document.createElement("div");
+          note.style.cssText = "font-size:11px;color:#bcd6ff;margin-bottom:4px;";
+          note.textContent = "🖼️ [Ảnh đã gửi trước đó — không lưu vào lịch sử ổ đĩa]";
+          bubble.appendChild(note);
+        }
+        const span = document.createElement("span");
+        span.textContent = msg.content;
+        bubble.appendChild(span);
+      } else {
+        const rendered = renderMarkdown(msg.content);
+        bubble.innerHTML = rendered.html || "<p></p>";
+        attachCodeCopy(bubble, rendered.blocks);
+      }
+
+      row.appendChild(bubble);
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      if (msg.role === "assistant" && msg.meta) {
+        const parts = [];
+        if (msg.meta.model) parts.push(msg.meta.model);
+        if (msg.meta.source_backend && msg.meta.source_backend !== msg.meta.model) {
+          parts.push(`[${msg.meta.source_backend}]`);
+        }
+        if (msg.meta.elapsed_s) parts.push(`${msg.meta.elapsed_s}s`);
+        if (msg.meta.tokens_per_sec) parts.push(`${msg.meta.tokens_per_sec} tok/s`);
+        if (Array.isArray(msg.meta.rag_sources) && msg.meta.rag_sources.length) {
+          parts.push(`📎 ${msg.meta.rag_sources.join(", ")}`);
+        }
+        meta.textContent = parts.join(" · ");
+      }
+
+      if (!streaming && msg.content) {
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "msg-action";
+        copyBtn.textContent = "📋 Copy";
+        copyBtn.onclick = () => navigator.clipboard.writeText(msg.content).then(() => toast("Đã sao chép!", 1200));
+        meta.appendChild(copyBtn);
+      }
+
+      if (!streaming && msg.role === "assistant" && msg.content && "speechSynthesis" in window) {
+        const ttsBtn = document.createElement("button");
+        ttsBtn.className = "msg-action";
+        ttsBtn.textContent = "🔊 Đọc";
+        ttsBtn.onclick = () => {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(msg.content.replace(/[*`#]/g, ""));
+          u.lang = "vi-VN";
+          const viVoice = window.speechSynthesis.getVoices().find(v => (v.lang || "").toLowerCase().startsWith("vi"));
+          if (viVoice) u.voice = viVoice;
+          window.speechSynthesis.speak(u);
+        };
+        meta.appendChild(ttsBtn);
+      }
+
+      if (!streaming && msg.role === "assistant" && index === state.messages.length - 1) {
+        const regenBtn = document.createElement("button");
+        regenBtn.className = "msg-action";
+        regenBtn.textContent = "↻ Tạo lại";
+        regenBtn.onclick = () => regenerateLast();
+        meta.appendChild(regenBtn);
+      }
+
+      if (meta.textContent || meta.children.length) row.appendChild(meta);
+      return { row, bubble };
+    }
+
+    function renderChat() {
+      if (!state.messages.length) {
+        renderWelcome();
+        return;
+      }
+      chatLog.innerHTML = "";
+      state.messages.forEach((m, idx) => {
+        const { row } = createMsgElement(m, idx, false);
+        chatLog.appendChild(row);
+      });
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function renderSessions() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      sessionList.innerHTML = "";
+      state.sessions
+        .filter(s => !q || (s.title || "").toLowerCase().includes(q))
+        .forEach(s => {
+          const item = document.createElement("div");
+          item.className = "sb-item" + (s.id === state.currentId ? " active" : "");
+          const title = document.createElement("span");
+          title.className = "sb-title";
+          title.textContent = s.title || "Cuộc trò chuyện mới";
+          title.title = `${s.title} (${s.model})`;
+          const del = document.createElement("button");
+          del.className = "sb-del";
+          del.textContent = "🗑";
+          del.title = "Xóa";
+          del.onclick = e => { e.stopPropagation(); deleteSessionById(s.id); };
+          item.onclick = () => loadSession(s.id);
+          item.append(title, del);
+          sessionList.appendChild(item);
+        });
+    }
+
+    async function fetchStatus() {
+      try {
+        const r = await fetch("/api/status");
+        const s = await r.json();
+        state.status = s;
+        if (!state.modes.length) state.modes = s.modes || [];
+        state.models = s.models || [];
+
+        const dot = $("ollamaDot");
+        const label = $("ollamaState");
+        const startBtn = $("startOllamaBtn");
+        if (s.ollama_online) {
+          dot.classList.add("on");
+          label.textContent = `Ollama Online (${s.models.length} model)`;
+          startBtn.style.display = "none";
+        } else {
+          dot.classList.remove("on");
+          label.textContent = "Ollama chưa chạy";
+          startBtn.style.display = "inline-block";
+        }
+
+        if (s.loaded_models && s.loaded_models.length) {
+          $("ramLoaded").textContent = "RAM: " + s.loaded_models.map(m => `${m.name} (${m.size_gb}G)`).join(", ");
+        } else {
+          $("ramLoaded").textContent = "RAM: chưa nạp model";
+        }
+
+        $("pthInfo").textContent = s.weights?.exists
+          ? `v3.pth: ${s.weights.size_mb} MB`
+          : "v3.pth: không có";
+
+        renderModePills();
+        renderModelSelect();
+      } catch (err) {
+        $("ollamaState").textContent = "Mất kết nối server";
+      }
+    }
+
+    async function fetchSessions() {
+      try {
+        const r = await fetch("/api/sessions");
+        const d = await r.json();
+        state.sessions = d.sessions || [];
+        renderSessions();
+      } catch {}
+    }
+
+    async function loadSession(id) {
+      try {
+        const r = await fetch(`/api/sessions/${encodeURIComponent(id)}`);
+        const d = await r.json();
+        if (!d.ok) return;
+        const s = d.session;
+        state.currentId = s.id;
+        state.currentMode = s.mode || "fast";
+        state.currentModel = s.model || state.currentModel;
+        state.messages = s.messages || [];
+        renderModePills();
+        renderModelSelect();
+        renderSessions();
+        renderChat();
+      } catch {}
+    }
+
+    async function saveCurrentSession() {
+      if (!state.messages.length) return;
+      try {
+        const payload = {
+          id: state.currentId,
+          mode: state.currentMode,
+          model: state.currentModel,
+          system_prompt: state.settings.system_prompt,
+          messages: state.messages.map(m => ({
+            role: m.role,
+            content: m.content,
+            meta: m.meta,
+            has_image: !!(m.has_image || (m.images && m.images.length))
+          }))
+        };
+        const r = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (d.ok && d.session) {
+          state.currentId = d.session.id;
+          fetchSessions();
+        }
+      } catch {}
+    }
+
+    async function deleteSessionById(id) {
+      await fetch(`/api/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (state.currentId === id) newChat();
+      fetchSessions();
+    }
+
+    function newChat() {
+      if (state.controller) state.controller.abort();
+      state.currentId = null;
+      state.messages = [];
+      state.pendingImages = [];
+      renderImgPreview();
+      renderSessions();
+      renderWelcome();
+      promptEl.focus();
+    }
+
+    function renderImgPreview() {
+      imgPreview.innerHTML = "";
+      imgPreview.classList.toggle("show", state.pendingImages.length > 0);
+      state.pendingImages.forEach((img, idx) => {
+        const div = document.createElement("div");
+        div.className = "img-thumb";
+        div.innerHTML = `<img src="${img.dataUrl}" /><button title="Bỏ ảnh">✕</button>`;
+        div.querySelector("button").onclick = () => {
+          state.pendingImages.splice(idx, 1);
+          renderImgPreview();
+        };
+        imgPreview.appendChild(div);
+      });
+    }
+
+    function addImageFiles(files) {
+      const list = Array.from(files || []).filter(f => f.type.startsWith("image/"));
+      if (!list.length) return;
+      list.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const base64 = dataUrl.split(",", 2)[1];
+          state.pendingImages.push({ dataUrl, base64 });
+          renderImgPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+      if (!isVisionModel(state.currentModel)) {
+        const visionModel = state.models.find(m => m.vision);
+        if (visionModel) {
+          state.currentMode = "vision";
+          state.currentModel = visionModel.name;
+          renderModePills();
+          renderModelSelect();
+          toast(`Đã tự chuyển sang model đọc ảnh: ${visionModel.name}`);
+        }
+      }
+    }
+
+    async function sendMessage(overrideText = null) {
+      if (state.controller) {
+        state.controller.abort();
+        return;
+      }
+      const text = (overrideText !== null ? overrideText : promptEl.value).trim();
+      const imgs = state.pendingImages.slice();
+      if (!text && !imgs.length) return;
+
+      if (overrideText === null) {
+        promptEl.value = "";
+        autoResize();
+        state.pendingImages = [];
+        renderImgPreview();
+      }
+
+      const userMsg = {
+        role: "user",
+        content: text || "Hãy mô tả chi tiết hình ảnh này bằng tiếng Việt.",
+      };
+      if (imgs.length) {
+        userMsg.images = imgs.map(i => i.base64);
+        userMsg.previewUrls = imgs.map(i => i.dataUrl);
+        userMsg.has_image = true;
+      }
+
+      if (overrideText === null) {
+        state.messages.push(userMsg);
+      }
+
+      const assistantMsg = { role: "assistant", content: "", meta: null };
+      state.messages.push(assistantMsg);
+      renderChat();
+
+      const rows = chatLog.querySelectorAll(".msg-row.assistant");
+      const activeBubble = rows[rows.length - 1]?.querySelector(".bubble");
+      if (activeBubble) {
+        activeBubble.classList.add("cursor-blink");
+        activeBubble.textContent = "Đang suy nghĩ...";
+      }
+
+      const ctrl = new AbortController();
+      state.controller = ctrl;
+      sendBtn.textContent = "Dừng";
+      sendBtn.classList.add("stop");
+
+      try {
+        const apiMessages = state.messages.slice(0, -1).map(m => {
+          const entry = { role: m.role, content: m.content };
+          if (m.images && m.images.length) entry.images = m.images;
+          return entry;
+        });
+
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: state.currentId,
+            mode: state.currentMode,
+            model: state.currentModel,
+            system_prompt: state.settings.system_prompt,
+            use_rag: $("useRagToggle") ? $("useRagToggle").checked : true,
+            use_tools: $("useToolsToggle") ? $("useToolsToggle").checked : true,
+            messages: apiMessages,
+            options: {
+              temperature: Number(state.settings.temperature),
+              num_ctx: Number(state.settings.num_ctx),
+              num_thread: Number(state.settings.num_thread)
+            }
+          }),
+          signal: ctrl.signal
+        });
+
+        if (!resp.ok) {
+          const errText = await resp.text();
+          throw new Error(errText || `HTTP ${resp.status}`);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        let started = false;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const evt = JSON.parse(line);
+            if (evt.type === "token") {
+              if (!started) { started = true; assistantMsg.content = ""; }
+              assistantMsg.content += evt.content;
+              if (activeBubble) {
+                const r = renderMarkdown(assistantMsg.content);
+                activeBubble.innerHTML = r.html;
+                attachCodeCopy(activeBubble, r.blocks);
+                chatLog.scrollTop = chatLog.scrollHeight;
+              }
+            } else if (evt.type === "done") {
+              if (evt.cleaned_content) {
+                assistantMsg.content = evt.cleaned_content;
+              }
+              assistantMsg.meta = {
+                model: evt.model,
+                source_backend: evt.source_backend || evt.model,
+                tag: evt.tag,
+                rag_sources: evt.rag_sources || [],
+                elapsed_s: evt.elapsed_s,
+                tokens_per_sec: evt.tokens_per_sec
+              };
+            } else if (evt.type === "error") {
+              assistantMsg.content = "⚠️ " + evt.error;
+            }
+          }
+        }
+        if (!assistantMsg.content) {
+          assistantMsg.content = "⚠️ Không nhận được phản hồi từ model.";
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          assistantMsg.content = (assistantMsg.content || "") + "\n\n*(Đã dừng tạo phản hồi)*";
+        } else {
+          assistantMsg.content = "⚠️ Lỗi: " + err.message;
+        }
+      } finally {
+        state.controller = null;
+        sendBtn.textContent = "Gửi";
+        sendBtn.classList.remove("stop");
+        renderChat();
+        await saveCurrentSession();
+        fetchStatus();
+      }
+    }
+
+    function regenerateLast() {
+      if (state.controller || state.messages.length < 2) return;
+      if (state.messages[state.messages.length - 1].role === "assistant") {
+        state.messages.pop();
+      }
+      const lastUser = state.messages[state.messages.length - 1];
+      if (!lastUser || lastUser.role !== "user") return;
+      sendMessage(lastUser.content);
+    }
+
+    function autoResize() {
+      promptEl.style.height = "auto";
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 160) + "px";
+    }
+
+    // Events
+    promptEl.addEventListener("input", autoResize);
+    promptEl.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    promptEl.addEventListener("paste", e => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imgFiles = items.filter(i => i.type.startsWith("image/")).map(i => i.getAsFile()).filter(Boolean);
+      if (imgFiles.length) addImageFiles(imgFiles);
+    });
+
+    const dropZone = $("dropZone");
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      addImageFiles(e.dataTransfer?.files);
+    });
+
+    $("attachBtn").onclick = () => $("imgInput").click();
+    $("imgInput").onchange = e => { addImageFiles(e.target.files); e.target.value = ""; };
+    sendBtn.onclick = () => sendMessage();
+    $("newChatBtn").onclick = newChat;
+    $("searchInput").oninput = renderSessions;
+    $("toggleSb").onclick = () => $("sidebar").classList.toggle("collapsed");
+    $("closeSb").onclick = () => $("sidebar").classList.add("collapsed");
+
+    modelSelect.onchange = () => {
+      state.currentModel = modelSelect.value;
+      updateHeavyWarning();
+      toast(`Đã chọn model: ${state.currentModel}`, 1600);
+    };
+
+    $("startOllamaBtn").onclick = async () => {
+      $("startOllamaBtn").disabled = true;
+      toast("Đang khởi động Ollama...", 4000);
+      try {
+        const r = await fetch("/api/ollama/start", { method: "POST" });
+        const d = await r.json();
+        toast(d.message || (d.ok ? "Đã bật Ollama!" : "Không bật được Ollama."));
+      } catch (err) {
+        toast("Lỗi: " + err);
+      } finally {
+        $("startOllamaBtn").disabled = false;
+        fetchStatus();
+      }
+    };
+
+    $("unloadBtn").onclick = async () => {
+      const r = await fetch("/api/ollama/unload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      });
+      const d = await r.json();
+      toast(d.unloaded?.length ? `Đã giải phóng RAM: ${d.unloaded.join(", ")}` : "Không có model nào đang nằm trong RAM.");
+      fetchStatus();
+    };
+
+    $("exportBtn").onclick = () => {
+      if (!state.messages.length) { toast("Chưa có tin nhắn để xuất."); return; }
+      const md = state.messages.map(m =>
+        `### ${m.role === "user" ? "Bạn" : "AI"}\n\n${m.content}\n`
+      ).join("\n---\n\n");
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `mini_ai_${new Date().toISOString().slice(0,10)}.md`;
+      a.click();
+    };
+
+    // Settings modal
+    const modal = $("settingsModal");
+    $("optTemp").oninput = () => ($("tempVal").textContent = $("optTemp").value);
+    $("settingsBtn").onclick = () => {
+      $("optTemp").value = state.settings.temperature;
+      $("tempVal").textContent = state.settings.temperature;
+      $("optCtx").value = String(state.settings.num_ctx);
+      $("optThreads").value = String(state.settings.num_thread);
+      $("optSys").value = state.settings.system_prompt || "";
+      modal.classList.add("show");
+    };
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove("show"); };
+    $("resetSettingsBtn").onclick = () => {
+      state.settings = { temperature: 0.7, num_ctx: 2048, num_thread: 4, system_prompt: "" };
+      localStorage.setItem("mini_ai_settings", JSON.stringify(state.settings));
+      modal.classList.remove("show");
+      toast("Đã khôi phục cài đặt mặc định.");
+    };
+    $("saveSettingsBtn").onclick = () => {
+      state.settings = {
+        temperature: Number($("optTemp").value),
+        num_ctx: Number($("optCtx").value),
+        num_thread: Number($("optThreads").value),
+        system_prompt: $("optSys").value.trim()
+      };
+      localStorage.setItem("mini_ai_settings", JSON.stringify(state.settings));
+      modal.classList.remove("show");
+      toast("Đã lưu cài đặt!");
+    };
+
+    // Notes RAG modal
+    const notesModal = $("notesModal");
+    async function refreshNotesList() {
+      const box = $("notesList");
+      box.innerHTML = "";
+      try {
+        const tagQ = ($("noteTagFilter") ? $("noteTagFilter").value.trim() : "");
+        const url = tagQ ? ("/api/notes?tag=" + encodeURIComponent(tagQ)) : "/api/notes";
+        const r = await fetch(url);
+        const d = await r.json();
+        (d.notes || []).forEach(n => {
+          const btn = document.createElement("button");
+          btn.className = "btn-sm";
+          const tagSuffix = (n.tags && n.tags.length) ? ` [${n.tags.join(",")}]` : "";
+          btn.textContent = n.name + tagSuffix;
+          btn.onclick = async () => {
+            if (!n.editable) { toast("Tệp " + n.name + " chỉ đọc (dùng cho RAG)."); return; }
+            const rr = await fetch("/api/notes/" + encodeURIComponent(n.name));
+            const dd = await rr.json();
+            if (dd.ok) {
+              $("noteName").value = dd.name;
+              $("noteContent").value = dd.content;
+            }
+          };
+          box.appendChild(btn);
+        });
+        if (!(d.notes || []).length) box.textContent = "Chưa có tệp nào trong notes/.";
+      } catch (e) {
+        box.textContent = "Không tải được danh sách ghi chú.";
+      }
+    }
+    if ($("noteTagFilter")) $("noteTagFilter").oninput = () => refreshNotesList();
+    $("viewEvalBtn").onclick = async () => {
+      const r = await fetch("/api/eval/latest");
+      const d = await r.json();
+      $("noteName").value = "";
+      $("noteContent").value = d.content || "Chưa có dữ liệu eval.";
+      toast("Đã nạp kết quả eval gần nhất.");
+    };
+    $("notesBtn").onclick = () => {
+      refreshNotesList();
+      notesModal.classList.add("show");
+    };
+    $("closeNotesBtn").onclick = () => notesModal.classList.remove("show");
+    notesModal.onclick = e => { if (e.target === notesModal) notesModal.classList.remove("show"); };
+    $("saveNoteBtn").onclick = async () => {
+      const name = $("noteName").value.trim();
+      const content = $("noteContent").value;
+      if (!name) { toast("Hãy nhập tên file (.txt hoặc .md)."); return; }
+      const r = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, content })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        toast("Đã lưu ghi chú: " + d.name);
+        refreshNotesList();
+      } else {
+        toast(d.error || "Lưu thất bại.");
+      }
+    };
+    $("appendCorpusBtn").onclick = async () => {
+      const text = $("noteContent").value.trim();
+      if (text.length < 10) { toast("Nội dung quá ngắn để thêm vào corpus."); return; }
+      const r = await fetch("/api/corpus/append", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const d = await r.json();
+      toast(d.ok ? "Đã thêm vào corpus_vi.txt!" : (d.error || "Thêm thất bại."));
+    };
+    $("trainWordBtn").onclick = async () => {
+      const r = await fetch("/api/train/word_v4", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ steps: 250 })
+      });
+      const d = await r.json();
+      toast(d.message || (d.ok ? "Đang train Word v4..." : "Không thể train."));
+    };
+    $("deleteNoteBtn").onclick = async () => {
+      const name = $("noteName").value.trim();
+      if (!name) { toast("Chưa chọn file để xóa."); return; }
+      const r = await fetch("/api/notes/" + encodeURIComponent(name), { method: "DELETE" });
+      const d = await r.json();
+      if (d.ok) {
+        toast("Đã xóa ghi chú: " + name);
+        $("noteName").value = "";
+        $("noteContent").value = "";
+        refreshNotesList();
+      } else {
+        toast("Không xóa được tệp.");
+      }
+    };
+
+    // Boot
+    (async () => {
+      await fetchStatus();
+      await fetchSessions();
+      renderWelcome();
+      if (window.innerWidth <= 760) $("sidebar").classList.add("collapsed");
+      setInterval(fetchStatus, 10000);
+    })();
+  </script>
+</body>
+</html>

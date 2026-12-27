@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Model weights & backups (kept locally, not committed to Git)
+*.pth
+*.bak
+backups/
+
+# Local chat sessions
+chat_sessions.json
+sessions_*.json
+*.tmp
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
