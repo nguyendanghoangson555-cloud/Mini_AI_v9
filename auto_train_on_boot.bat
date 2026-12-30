@@ -40,7 +40,7 @@ cd /d "%ROOT%"
 echo [2/4] Running shuffle_corpus.py... >> "%LOGFILE%"
 "%PYEXE%" "%ROOT%\shuffle_corpus.py" >> "%LOGFILE%" 2>&1
 if errorlevel 1 (
-  echo [ERROR] shuffle_corpus.py failed (exit %ERRORLEVEL%). >> "%LOGFILE%"
+  echo [ERROR] shuffle_corpus.py failed - exit %ERRORLEVEL% >> "%LOGFILE%"
 ) else (
   echo [OK] shuffle_corpus.py completed. >> "%LOGFILE%"
 )
@@ -48,7 +48,7 @@ if errorlevel 1 (
 echo [3/4] Running train_word_v4.py (steps=%TRAIN_STEPS%, threads=%CPU_THREADS%, SAVE_BEST_ONLY=%SAVE_BEST_ONLY%)... >> "%LOGFILE%"
 "%PYEXE%" "%ROOT%\train_word_v4.py" >> "%LOGFILE%" 2>&1
 if errorlevel 1 (
-  echo [ERROR] train_word_v4.py failed (exit %ERRORLEVEL%). >> "%LOGFILE%"
+  echo [ERROR] train_word_v4.py failed - exit %ERRORLEVEL% >> "%LOGFILE%"
 ) else (
   echo [OK] train_word_v4.py completed. >> "%LOGFILE%"
 )
@@ -56,7 +56,7 @@ if errorlevel 1 (
 echo [4/4] Running train_v3.py... >> "%LOGFILE%"
 "%PYEXE%" "%ROOT%\train_v3.py" >> "%LOGFILE%" 2>&1
 if errorlevel 1 (
-  echo [ERROR] train_v3.py failed (exit %ERRORLEVEL%). >> "%LOGFILE%"
+  echo [ERROR] train_v3.py failed - exit %ERRORLEVEL% >> "%LOGFILE%"
 ) else (
   echo [OK] train_v3.py completed. >> "%LOGFILE%"
 )
