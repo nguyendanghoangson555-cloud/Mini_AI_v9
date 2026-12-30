@@ -10,9 +10,10 @@ venv/
 *.bak
 backups/
 
-# Local chat sessions
+# Local chat sessions & cloud API keys
 chat_sessions.json
 sessions_*.json
+cloud_config.json
 *.tmp
 
 # OS / editor

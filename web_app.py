@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -12,6 +13,14 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from agent_tools import run_autonomous_tools
+from cloud_client import (
+    call_gemini,
+    call_groq,
+    call_openrouter,
+    get_cloud_status,
+    list_configured_cloud_models,
+    save_cloud_keys,
+)
 from local_v3 import (
     LOCAL_V3_MODEL_ID,
     PTH_PATH,
@@ -54,6 +63,7 @@ SERVER_PORT = int(os.environ.get("MINI_AI_PORT", "8000"))
 APP_VERSION = "7.2"
 
 SESSIONS_LOCK = threading.Lock()
+_INDEX_CACHE = {"mtime": None, "bytes": None}
 _TRAIN_PROC = None
 _TRAIN_LOCK = threading.Lock()
 MAX_STORED_IMAGE_CHARS = 0  # Do not bloat JSON history with raw base64 images on 8GB RAM PC
@@ -162,7 +172,7 @@ def get_status():
     error_msg = None
 
     try:
-        tags = ollama_get_json("/api/tags", timeout=2.5)
+        tags = ollama_get_json("/api/tags", timeout=1.2)
         ollama_online = True
         for m in tags.get("models", []):
             name = m.get("name", "")
@@ -213,9 +223,12 @@ def get_status():
             "local_pytorch": True,
         })
 
+    models.extend(list_configured_cloud_models())
+
     return {
         "ok": True,
         "version": APP_VERSION,
+        "cloud": get_cloud_status(),
         "ollama_online": ollama_online,
         "ollama_error": error_msg,
         "ollama_url": OLLAMA_URL,
@@ -431,10 +444,48 @@ class Handler(BaseHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             if os.path.exists(INDEX_PATH):
-                with open(INDEX_PATH, "rb") as f:
-                    self._send_bytes(200, "text/html; charset=utf-8", f.read())
+                mtime = os.path.getmtime(INDEX_PATH)
+                if _INDEX_CACHE["bytes"] is None or _INDEX_CACHE["mtime"] != mtime:
+                    with open(INDEX_PATH, "rb") as f:
+                        _INDEX_CACHE["bytes"] = f.read()
+                    _INDEX_CACHE["mtime"] = mtime
+                self._send_bytes(200, "text/html; charset=utf-8", _INDEX_CACHE["bytes"])
             else:
                 self._send_bytes(500, "text/plain; charset=utf-8", b"Missing static/index.html")
+            return
+
+        if path in ("/ppt", "/ppt/"):
+            ppt_html = os.path.join(ROOT, "outputs", "swarm_preview.html")
+            if os.path.exists(ppt_html):
+                with open(ppt_html, "rb") as f:
+                    self._send_bytes(200, "text/html; charset=utf-8", f.read())
+            else:
+                self._send_bytes(404, "text/plain; charset=utf-8", "Chưa có outputs/swarm_preview.html. Hãy dựng slide từ nút PPT Swarm.".encode("utf-8"))
+            return
+
+        if path == "/outputs/deck.pptx":
+            pptx_path = os.path.join(ROOT, "outputs", "deck.pptx")
+            if os.path.exists(pptx_path):
+                with open(pptx_path, "rb") as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation")
+                self.send_header("Content-Disposition", 'attachment; filename="deck.pptx"')
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self._send_json(404, {"ok": False, "error": "Chưa có outputs/deck.pptx."})
+            return
+
+        if path == "/outputs/deck.json":
+            json_path = os.path.join(ROOT, "outputs", "deck.json")
+            if os.path.exists(json_path):
+                with open(json_path, "rb") as f:
+                    self._send_bytes(200, "application/json; charset=utf-8", f.read())
+            else:
+                self._send_json(404, {"ok": False, "error": "Chưa có outputs/deck.json."})
             return
 
         if path in ("/api/status", "/status"):
@@ -461,6 +512,40 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 content = "Chưa có kết quả eval_mini_ai.py. Hãy chạy eval_mini_ai.py hoặc bấm nút Eval."
             self._send_json(200, {"ok": True, "content": content})
+            return
+
+        if path == "/api/system/metrics":
+            corpus_file = os.path.join(ROOT, "corpus_vi.txt")
+            corpus_bytes = os.path.getsize(corpus_file) if os.path.isfile(corpus_file) else 0
+            corpus_blocks = 0
+            if os.path.isfile(corpus_file):
+                try:
+                    with open(corpus_file, "r", encoding="utf-8-sig", errors="replace") as f:
+                        corpus_blocks = len([b for b in re.split(r"\n\s*\n+", f.read()) if b.strip()])
+                except Exception:
+                    corpus_blocks = 0
+            disks = {}
+            for drv in ("C:\\", "E:\\"):
+                if os.path.exists(drv):
+                    try:
+                        u = shutil.disk_usage(drv)
+                        disks[drv[0]] = {
+                            "free_gb": round(u.free / (1024 ** 3), 2),
+                            "total_gb": round(u.total / (1024 ** 3), 2),
+                        }
+                    except Exception:
+                        pass
+            self._send_json(200, {
+                "ok": True,
+                "version": APP_VERSION,
+                "cpu_threads": DEFAULT_CPU_THREADS,
+                "disks": disks,
+                "corpus_bytes": corpus_bytes,
+                "corpus_blocks": corpus_blocks,
+                "notes_count": len(list_notes()),
+                "v3_exists": os.path.isfile(PTH_PATH),
+                "word_v4_exists": is_word_v4_available(),
+            })
             return
 
         if path == "/api/train/status":
@@ -510,6 +595,36 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200 if res.get("ok") else 500, res)
             return
 
+        if path == "/api/cloud/keys":
+            status = save_cloud_keys(
+                gemini_key=data.get("gemini_key") if "gemini_key" in data else None,
+                groq_key=data.get("groq_key") if "groq_key" in data else None,
+                openrouter_key=data.get("openrouter_key") if "openrouter_key" in data else None,
+            )
+            self._send_json(200, {"ok": True, "cloud": status})
+            return
+
+        if path == "/api/backup":
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            bak_dir = os.path.join(ROOT, "backups", f"manual_{stamp}")
+            os.makedirs(bak_dir, exist_ok=True)
+            targets = (
+                "corpus_vi.txt",
+                "chat_sessions.json",
+                "mini_ai_v3.pth",
+                "vocab_v3.json",
+                "mini_ai_word_v4.pth",
+                "vocab_word_v4.json",
+            )
+            copied = []
+            for fname in targets:
+                src = os.path.join(ROOT, fname)
+                if os.path.isfile(src):
+                    shutil.copy2(src, os.path.join(bak_dir, fname))
+                    copied.append(fname)
+            self._send_json(200, {"ok": True, "backup_dir": bak_dir, "files": copied})
+            return
+
         if path == "/api/sessions":
             self._send_json(200, {"ok": True, "session": save_session(data)})
             return
@@ -520,6 +635,37 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(400, {"ok": False, "error": "Tên file không hợp lệ (chỉ hỗ trợ .txt, .md)."})
                 return
             self._send_json(200, {"ok": True, "name": saved, "notes": list_notes()})
+            return
+
+        if path == "/api/ppt/build":
+            try:
+                tools_dir = os.path.join(ROOT, "tools")
+                if tools_dir not in sys.path:
+                    sys.path.insert(0, tools_dir)
+                import ppt_swarm
+
+                topic = str(data.get("topic") or "").strip()
+                slides = clamp_number(data.get("slides"), 7, 6, 8, int)
+                use_ollama = bool(data.get("use_ollama", False))
+                model = str(data.get("model") or DEFAULT_MODEL).strip()
+                deck = ppt_swarm.run_pipeline(
+                    topic=topic,
+                    num_slides=slides,
+                    dry_run=False,
+                    use_ollama=use_ollama,
+                    model=model,
+                )
+                self._send_json(200, {
+                    "ok": True,
+                    "deck_title": deck.get("deck_title", ""),
+                    "slide_count": len(deck.get("slides", [])),
+                    "critic_report": deck.get("critic_report", {}),
+                    "ppt_url": "/ppt",
+                    "pptx_url": "/outputs/deck.pptx",
+                    "json_url": "/outputs/deck.json",
+                })
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": f"Lỗi dựng PPT Swarm: {exc}"})
             return
 
         if path == "/api/corpus/append":
@@ -611,6 +757,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if requested_model == WORD_V4_MODEL_ID:
             self._handle_local_stream(data, WORD_V4_MODEL_ID, generate_word_v4)
+            return
+        if requested_model.startswith(("gemini:", "groq:", "openrouter:")):
+            self._handle_cloud_stream(data, requested_model)
             return
 
         payload = build_ollama_chat_payload(data)
@@ -751,6 +900,78 @@ class Handler(BaseHTTPRequestHandler):
                     conn.close()
                 except Exception:
                     pass
+
+    def _handle_cloud_stream(self, data, model_id):
+        payload = build_ollama_chat_payload(data)
+        prompt_tag = payload.pop("prompt_tag", "[GEN]")
+        messages = list(payload.get("messages") or [])
+        if not messages:
+            self._send_json(400, {"ok": False, "error": "Tin nhắn trống."})
+            return
+
+        mode_id = str(data.get("mode") or "")
+        use_tools = bool(data.get("use_tools", True))
+        use_rag = bool(data.get("use_rag", True))
+        last_user = next(
+            (str(m.get("content", "")) for m in reversed(data.get("messages") or []) if isinstance(m, dict) and m.get("role") == "user"),
+            "",
+        )
+
+        tool_results = []
+        if mode_id == "agent" and use_tools and last_user:
+            tool_results = run_autonomous_tools(last_user)
+            if tool_results:
+                tool_block = "\n\n".join(f"[CÔNG CỤ: {n}]\n{o}" for n, o in tool_results)
+                messages.insert(max(0, len(messages) - 1), {"role": "system", "content": tool_block})
+
+        rag_sources = []
+        if use_rag and last_user:
+            rag_hits = search_rag(last_user, top_k=2)
+            if rag_hits:
+                rag_sources = sorted({h["source"] for h in rag_hits})
+                rag_block = "\n---\n".join(f"[Nguồn: {h['source']}]\n{h['text']}" for h in rag_hits)
+                messages.insert(max(0, len(messages) - 1), {"role": "system", "content": f"[GHI CHÚ NỘI BỘ]\n{rag_block}"})
+
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+        t_start = time.time()
+        try:
+            temp = payload.get("options", {}).get("temperature", 0.7)
+            if model_id.startswith("gemini:"):
+                fn, provider = call_gemini, "gemini"
+            elif model_id.startswith("groq:"):
+                fn, provider = call_groq, "groq"
+            else:
+                fn, provider = call_openrouter, "openrouter"
+            res = fn(model_id, messages, temperature=temp)
+            reply = res["reply"]
+            if tool_results:
+                reply = f"🔧 *Đã tự động kiểm tra: `{', '.join(n for n, _ in tool_results)}`*\n\n" + reply
+            elapsed = max(0.01, round(time.time() - t_start, 2))
+            tokens = res.get("tokens") or 0
+            tps = round(tokens / elapsed, 1) if tokens > 0 else None
+            self._write_ndjson_event({"type": "token", "content": reply})
+            self._write_ndjson_event({
+                "type": "done",
+                "model": model_id,
+                "source_backend": f"{provider}+rag" if rag_sources else provider,
+                "tag": prompt_tag,
+                "rag_sources": rag_sources,
+                "cleaned_content": reply,
+                "elapsed_s": elapsed,
+                "tokens": tokens,
+                "tokens_per_sec": tps,
+            })
+        except Exception as exc:
+            try:
+                self._write_ndjson_event({"type": "error", "error": str(exc)})
+            except Exception:
+                pass
 
     def _handle_local_stream(self, data, model_id, gen_fn):
         last_user = ""

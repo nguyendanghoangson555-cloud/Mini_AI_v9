@@ -558,7 +558,7 @@
       </div>
       <div class="status-row" style="color:var(--text-dim);font-size:11px;">
         <span id="pthInfo">mini_ai_v3.pth: ...</span>
-        <span>Offline</span>
+        <button class="btn-sm" id="backupBtn" title="Sao lưu model & dữ liệu vào backups/">💾 Sao lưu</button>
       </div>
     </div>
   </aside>
@@ -573,6 +573,7 @@
       <label class="icon-btn" style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="Bật/tắt RAG từ corpus_vi.txt và notes/"><input type="checkbox" id="useRagToggle" checked /> RAG</label>
       <label class="icon-btn" style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="Bật/tắt công cụ tự chủ (Agent)"><input type="checkbox" id="useToolsToggle" checked /> Tools</label>
       <button class="icon-btn" id="notesBtn" title="Quản lý ghi chú RAG (notes/)">📝 Ghi chú</button>
+      <button class="icon-btn" id="pptBtn" title="Mở trình dựng slide Swarm Rebuilt đa con trỏ">📊 PPT Swarm</button>
       <button class="icon-btn" id="settingsBtn" title="Cài đặt AI">⚙ Cài đặt</button>
     </header>
 
@@ -620,6 +621,18 @@
         <label>System Prompt tùy chỉnh (để trống = dùng mặc định của chế độ)</label>
         <textarea id="optSys" rows="3" placeholder="Ví dụ: Luôn trả lời như gia sư toán học kiên nhẫn..."></textarea>
       </div>
+      <div class="field" style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;">
+        <label>☁️ Kết nối Cloud API (tùy chọn — lưu cục bộ trong <code>cloud_config.json</code>)</label>
+        <div style="display:grid;gap:6px;margin-top:4px;">
+          <input type="password" id="optGeminiKey" placeholder="Gemini API Key (để trống = giữ nguyên)" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+          <input type="password" id="optGroqKey" placeholder="Groq API Key (gsk_... — để trống = giữ nguyên)" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+          <input type="password" id="optOpenRouterKey" placeholder="OpenRouter API Key (sk-or-... — để trống = giữ nguyên)" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-dim);">
+            <span id="cloudStatusLabel">Gemini: - · Groq: - · OpenRouter: -</span>
+            <button class="btn-sm" id="saveCloudBtn" type="button">Lưu API Key</button>
+          </div>
+        </div>
+      </div>
       <div class="modal-actions">
         <button class="btn-sm" id="resetSettingsBtn">Mặc định</button>
         <button class="btn-sm primary" id="saveSettingsBtn">Lưu</button>
@@ -627,7 +640,31 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="notesModal">
+  <div class="modal-bg" id="pptModal">
+    <div class="modal" style="max-width:520px;">
+      <h2>📊 PPT Swarm Rebuilt (đa con trỏ)</h2>
+      <div class="field">
+        <label>Chủ đề bài trình chiếu (để trống = tổng hợp từ corpus_vi.txt)</label>
+        <input type="text" id="pptTopic" placeholder="Ví dụ: Tổng quan Mini Gemini Local AI" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      </div>
+      <div class="field">
+        <label>Số lượng slide</label>
+        <select id="pptSlides">
+          <option value="6">6 slides</option>
+          <option value="7" selected>7 slides</option>
+          <option value="8">8 slides</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <a class="btn-sm" href="/outputs/deck.pptx" style="text-decoration:none;display:inline-flex;align-items:center;">⬇ Tải .pptx</a>
+        <a class="btn-sm" href="/ppt" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">👁 Mở /ppt</a>
+        <button class="btn-sm" id="closePptBtn">Đóng</button>
+        <button class="btn-sm primary" id="buildPptBtn">▶ Dựng & Xem</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="notesModal">
     <div class="modal" style="max-width:620px;">
       <h2>Ghi chú RAG (thư mục notes/)</h2>
       <div class="field">
@@ -1131,6 +1168,56 @@
       const imgs = state.pendingImages.slice();
       if (!text && !imgs.length) return;
 
+      // Instant slash commands (0 LLM/RAM cost)
+      if (!imgs.length && text.startsWith("/")) {
+        const parts = text.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = text.slice(cmd.length).trim();
+        const pushSys = (content) => {
+          state.messages.push({ role: "user", content: text });
+          state.messages.push({ role: "assistant", content, meta: { model: "command", source_backend: "local-cmd" } });
+          if (overrideText === null) { promptEl.value = ""; promptEl.style.height = "auto"; }
+          renderChat();
+        };
+        if (cmd === "/help") {
+          pushSys("**Lệnh nhanh offline:**\n- `/status` — Xem dung lượng ổ đĩa, corpus & model\n- `/eval` — Xem kết quả `eval_mini_ai.py` gần nhất\n- `/notes` — Liệt kê ghi chú trong `notes/`\n- `/backup` — Sao lưu dữ liệu & model vào `backups/`\n- `/ppt <chủ đề>` — Dựng slide Swarm Rebuilt & mở `/ppt`\n- `/clear` — Tạo cuộc trò chuyện mới");
+          return;
+        }
+        if (cmd === "/clear") { promptEl.value = ""; newChat(); return; }
+        if (cmd === "/eval") {
+          const d = await (await fetch("/api/eval/latest")).json();
+          pushSys("```text\n" + (d.content || "Chưa có dữ liệu eval.") + "\n```");
+          return;
+        }
+        if (cmd === "/notes") {
+          const d = await (await fetch("/api/notes")).json();
+          const lines = (d.notes || []).map(n => `- \`${n.name}\`${n.tags?.length ? " [" + n.tags.join(", ") + "]" : ""}`);
+          pushSys(lines.length ? "**Ghi chú trong `notes/`:**\n" + lines.join("\n") : "Chưa có ghi chú nào trong `notes/`.");
+          return;
+        }
+        if (cmd === "/status") {
+          const d = await (await fetch("/api/system/metrics")).json();
+          const diskStr = Object.entries(d.disks || {}).map(([k, v]) => `Ổ ${k}: trống ${v.free_gb}/${v.total_gb} GB`).join(" · ");
+          pushSys(`**Hệ thống Mini Gemini v${d.version}:**\n- CPU threads: \`${d.cpu_threads}\`\n- ${diskStr}\n- Corpus: \`${d.corpus_blocks}\` blocks (\`${d.corpus_bytes}\` bytes)\n- Ghi chú \`notes/\`: \`${d.notes_count}\` file\n- Model local: v3=${d.v3_exists ? "OK" : "thiếu"}, word-v4=${d.word_v4_exists ? "OK" : "thiếu"}`);
+          return;
+        }
+        if (cmd === "/backup") {
+          const d = await (await fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+          pushSys(d.ok ? `💾 Đã sao lưu **${d.files.length}** file vào:\n\`${d.backup_dir}\`` : "⚠️ Sao lưu thất bại.");
+          return;
+        }
+        if (cmd === "/ppt") {
+          const d = await (await fetch("/api/ppt/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: arg, slides: 7 }) })).json();
+          if (d.ok) {
+            pushSys(`📊 Đã dựng **${d.slide_count}** slide cho *${d.deck_title}*. Mở [giao diện nhiều con trỏ](${d.ppt_url}) hoặc [tải deck.pptx](${d.pptx_url}).`);
+            window.open(d.ppt_url, "_blank");
+          } else {
+            pushSys("⚠️ " + (d.error || "Dựng PPT thất bại."));
+          }
+          return;
+        }
+      }
+
       if (overrideText === null) {
         promptEl.value = "";
         autoResize();
@@ -1359,6 +1446,11 @@
       $("optCtx").value = String(state.settings.num_ctx);
       $("optThreads").value = String(state.settings.num_thread);
       $("optSys").value = state.settings.system_prompt || "";
+      const cs = (state.status && state.status.cloud) || {};
+      if ($("cloudStatusLabel")) {
+        $("cloudStatusLabel").textContent =
+          `Gemini: ${cs.gemini_configured ? "✓" : "✗"} · Groq: ${cs.groq_configured ? "✓" : "✗"} · OpenRouter: ${cs.openrouter_configured ? "✓" : "✗"}`;
+      }
       modal.classList.add("show");
     };
     modal.onclick = e => { if (e.target === modal) modal.classList.remove("show"); };
@@ -1378,6 +1470,70 @@
       localStorage.setItem("mini_ai_settings", JSON.stringify(state.settings));
       modal.classList.remove("show");
       toast("Đã lưu cài đặt!");
+    };
+    if ($("saveCloudBtn")) {
+      $("saveCloudBtn").onclick = async () => {
+        const body = {};
+        const gk = $("optGeminiKey").value.trim();
+        const qk = $("optGroqKey").value.trim();
+        const ok = $("optOpenRouterKey").value.trim();
+        if (gk) body.gemini_key = gk;
+        if (qk) body.groq_key = qk;
+        if (ok) body.openrouter_key = ok;
+        if (!Object.keys(body).length) { toast("Nhập ít nhất 1 API Key để lưu."); return; }
+        const r = await fetch("/api/cloud/keys", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const d = await r.json();
+        if (d.ok) {
+          $("optGeminiKey").value = "";
+          $("optGroqKey").value = "";
+          $("optOpenRouterKey").value = "";
+          toast("Đã lưu Cloud API Key! Đang làm mới danh sách model...");
+          await fetchStatus();
+          const cs = d.cloud || {};
+          $("cloudStatusLabel").textContent =
+            `Gemini: ${cs.gemini_configured ? "✓" : "✗"} · Groq: ${cs.groq_configured ? "✓" : "✗"} · OpenRouter: ${cs.openrouter_configured ? "✓" : "✗"}`;
+        } else {
+          toast("Lưu API Key thất bại.");
+        }
+      };
+    }
+
+    // PPT Swarm modal
+    const pptModal = $("pptModal");
+    $("pptBtn").onclick = () => pptModal.classList.add("show");
+    $("closePptBtn").onclick = () => pptModal.classList.remove("show");
+    pptModal.onclick = e => { if (e.target === pptModal) pptModal.classList.remove("show"); };
+    $("buildPptBtn").onclick = async () => {
+      const btn = $("buildPptBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang dựng...";
+      try {
+        const r = await fetch("/api/ppt/build", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic: $("pptTopic").value.trim(),
+            slides: Number($("pptSlides").value || 7),
+            use_ollama: false
+          })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          toast(`Đã dựng ${d.slide_count} slide! Đang mở /ppt...`);
+          window.open(d.ppt_url || "/ppt", "_blank");
+        } else {
+          toast(d.error || "Dựng PPT thất bại.");
+        }
+      } catch (err) {
+        toast("Lỗi kết nối server khi dựng PPT.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ Dựng & Xem";
+      }
     };
 
     // Notes RAG modal
@@ -1477,13 +1633,23 @@
       }
     };
 
+    // One-click backup button
+    if ($("backupBtn")) {
+      $("backupBtn").onclick = async () => {
+        const r = await fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const d = await r.json();
+        toast(d.ok ? `Đã sao lưu ${d.files.length} file!` : "Sao lưu thất bại.");
+      };
+    }
+
     // Boot
     (async () => {
       await fetchStatus();
       await fetchSessions();
       renderWelcome();
       if (window.innerWidth <= 760) $("sidebar").classList.add("collapsed");
-      setInterval(fetchStatus, 10000);
+      setInterval(() => { if (!document.hidden) fetchStatus(); }, 15000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) fetchStatus(); });
     })();
   </script>
 </body>

@@ -7,7 +7,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PTH_PATH = os.path.join(ROOT, "mini_ai_v3.pth")
 VOCAB_PATH = os.path.join(ROOT, "vocab_v3.json")
 LOCAL_V3_MODEL_ID = "mini-ai-v3"
-DEFAULT_CPU_THREADS = min(4, max(1, os.cpu_count() or 4))
+_cpu_cap = int(os.environ.get("CPU_THREADS", os.environ.get("OMP_NUM_THREADS", "0")) or 0)
+DEFAULT_CPU_THREADS = max(1, min(4, _cpu_cap or (os.cpu_count() or 4)))
 
 _LOCAL_V3_LOCK = threading.Lock()
 _LOCAL_V3_CACHE = {"model": None, "stoi": None, "itos": None, "mtime": None}

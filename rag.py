@@ -12,6 +12,7 @@ SUPPORTED_EXTS = (".txt", ".md", ".docx", ".pdf")
 EDITABLE_EXTS = (".txt", ".md")
 
 _RAG_CACHE = {"signature": None, "chunks": [], "df": {}, "avgdl": 1.0}
+_TAG_CACHE = {}
 
 _STOPWORDS = {
     "la", "gi", "cua", "va", "co", "cho", "trong", "khi", "khong",
@@ -278,13 +279,22 @@ def list_notes(tag=None):
     for fname in sorted(os.listdir(NOTES_DIR)):
         full = os.path.join(NOTES_DIR, fname)
         if os.path.isfile(full) and fname.lower().endswith(SUPPORTED_EXTS):
-            raw = ""
+            tags = []
             if fname.lower().endswith(EDITABLE_EXTS):
-                try:
-                    raw = _read_source_text(full)
-                except Exception:
-                    raw = ""
-            tags = _extract_tags_from_text(fname, raw)
+                st = os.stat(full)
+                sig = (st.st_mtime, st.st_size)
+                cached = _TAG_CACHE.get(fname)
+                if cached and cached[0] == sig:
+                    tags = cached[1]
+                else:
+                    try:
+                        raw = _read_source_text(full)
+                    except Exception:
+                        raw = ""
+                    tags = _extract_tags_from_text(fname, raw)
+                    _TAG_CACHE[fname] = (sig, tags)
+            else:
+                tags = _extract_tags_from_text(fname, "")
             if tag_filter and tag_filter not in tags:
                 continue
             items.append({

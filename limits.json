@@ -1,0 +1,19 @@
+{
+  "name": "Mini AI",
+  "windows": [
+    {
+      "label": "Hôm nay",
+      "used": 0,
+      "of": 100,
+      "resets_at": "2026-12-30",
+      "minutes": 1440
+    },
+    {
+      "label": "Tháng này",
+      "used": 5,
+      "of": 2000,
+      "resets_at": "2027-01-01",
+      "minutes": 43200
+    }
+  ]
+}
