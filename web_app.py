@@ -58,7 +58,7 @@ STATIC_DIR = os.path.join(ROOT, "static")
 INDEX_PATH = os.path.join(STATIC_DIR, "index.html")
 SESSIONS_PATH = os.path.join(ROOT, "chat_sessions.json")
 
-SERVER_HOST = os.environ.get("MINI_AI_HOST", "127.0.0.1")
+SERVER_HOST = os.environ.get("MINI_AI_HOST", "0.0.0.0")
 SERVER_PORT = int(os.environ.get("MINI_AI_PORT", "8000"))
 APP_VERSION = "7.2"
 
@@ -417,11 +417,24 @@ def build_ollama_chat_payload(data):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    def _is_local_request(self):
+        client_ip = (self.client_address[0] if self.client_address else "").strip()
+        return client_ip in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+    def _require_local(self):
+        if not self._is_local_request():
+            self._send_json(403, {"ok": False, "error": "Chỉ cho phép thao tác quản trị từ máy chủ cục bộ (127.0.0.1)."})
+            return False
+        return True
+
     def _send_bytes(self, code, content_type, body):
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(body)
 
@@ -430,8 +443,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_json_body(self):
         length = int(self.headers.get("Content-Length", "0") or 0)
-        if length > 25 * 1024 * 1024:
-            raise ValueError("Dữ liệu gửi lên quá lớn (tối đa 25 MB).")
+        if length < 0 or length > 25 * 1024 * 1024:
+            raise ValueError("Kích thước dữ liệu gửi lên không hợp lệ (tối đa 25 MB).")
         raw = self.rfile.read(length).decode("utf-8", errors="replace") if length > 0 else "{}"
         return json.loads(raw or "{}")
 
@@ -586,16 +599,22 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/ollama/start":
+            if not self._require_local():
+                return
             res = start_ollama_server()
             self._send_json(200 if res.get("ok") else 500, res)
             return
 
         if path == "/api/ollama/unload":
+            if not self._require_local():
+                return
             res = unload_models((data.get("model") or "").strip() or None)
             self._send_json(200 if res.get("ok") else 500, res)
             return
 
         if path == "/api/cloud/keys":
+            if not self._require_local():
+                return
             status = save_cloud_keys(
                 gemini_key=data.get("gemini_key") if "gemini_key" in data else None,
                 groq_key=data.get("groq_key") if "groq_key" in data else None,
@@ -605,6 +624,8 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/backup":
+            if not self._require_local():
+                return
             stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             bak_dir = os.path.join(ROOT, "backups", f"manual_{stamp}")
             os.makedirs(bak_dir, exist_ok=True)
@@ -630,6 +651,8 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/notes":
+            if not self._require_local():
+                return
             saved = save_note(data.get("name"), data.get("content", ""))
             if not saved:
                 self._send_json(400, {"ok": False, "error": "Tên file không hợp lệ (chỉ hỗ trợ .txt, .md)."})
@@ -669,6 +692,8 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/corpus/append":
+            if not self._require_local():
+                return
             text = str(data.get("text") or "").strip()
             if len(text) < 10:
                 self._send_json(400, {"ok": False, "error": "Nội dung quá ngắn (tối thiểu 10 ký tự)."})
@@ -680,6 +705,8 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/train/word_v4":
+            if not self._require_local():
+                return
             global _TRAIN_PROC
             with _TRAIN_LOCK:
                 if _TRAIN_PROC is not None and _TRAIN_PROC.poll() is None:
@@ -738,6 +765,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         path = urllib.parse.urlparse(self.path).path
+        if not self._require_local():
+            return
         if path.startswith("/api/sessions/"):
             sid = path.split("/api/sessions/", 1)[1].strip("/")
             deleted = delete_session(sid)

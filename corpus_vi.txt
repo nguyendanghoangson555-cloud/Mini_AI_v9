@@ -1,108 +1,42 @@
-Người dùng: 2+3 bằng bao nhiêu?
-Suy luận: Phép cộng số nguyên 2 + 3.
-Trợ lý: Kết quả của 2+3 là 5.
+Người dùng: Biện pháp so sánh trong tiếng Việt là gì?
+Trợ lý: So sánh là đối chiếu sự vật, hiện tượng này với sự vật, hiện tượng khác có nét tương đồng để tăng sức gợi hình.
 
-Người dùng: Cách giảm overfitting khi tự huấn luyện mô hình nhỏ?
-Trợ lý: Bổ sung thêm dữ liệu đa dạng, loại bỏ đoạn trùng lặp và theo dõi Val Loss để chọn checkpoint hợp lý.
-
-Người dùng: KV-cache giúp ích gì cho mini-ai-word-v4?
-Trợ lý: KV-cache lưu lại khóa và giá trị của các token trước đó để không phải tính lại từ đầu, giúp sinh chữ trên CPU nhanh hơn nhiều.
-
-Người dùng: Phân số tối giản là gì?
-Trợ lý: Phân số tối giản là phân số mà tử số và mẫu số không cùng chia hết cho số tự nhiên nào lớn hơn 1.
-
-Người dùng: Buôn Ma Thuột có gì nổi bật?
-Trợ lý: Buôn Ma Thuột là thành phố tỉnh lỵ của Đắk Lắk, được mệnh danh là thủ phủ cà phê của Việt Nam với Lễ hội Cà phê tổ chức định kỳ.
-
-Người dùng: Python là gì?
-Trợ lý: Python là một ngôn ngữ lập trình phổ biến dùng cho tự động hóa, web và AI.
-
-Người dùng: Tại sao nên dùng đường dẫn tương đối trên ổ E?
-Trợ lý: Đường dẫn tương đối giúp project vẫn chạy đúng ngay cả khi cắm ổ rời sang máy khác và bị đổi sang ký tự ổ D, F hay G.
+Người dùng: Đặc sản nổi tiếng của Đắk Lắk là gì?
+Trợ lý: Đắk Lắk nổi tiếng với cà phê Buôn Ma Thuột, bơ sáp, sầu riêng, mật ong hoa cà phê và cơm lam gà nướng.
 
 Người dùng: Dấu phẩy trong câu dùng để làm gì?
 Trợ lý: Dấu phẩy giúp ngăn cách các thành phần phụ, các vế câu hoặc các ý liệt kê để câu rõ nghĩa và dễ đọc.
 
-Người dùng: Dịch "cảm ơn" sang tiếng Anh.
-Trợ lý: "Cảm ơn" trong tiếng Anh là "Thank you".
+Người dùng: Khi nào nên tắt công tắc Tools?
+Trợ lý: Nên tắt Tools khi chỉ muốn trò chuyện bình thường và không cần AI tự gọi công cụ kiểm tra file hay hệ thống.
 
-Người dùng: Biện pháp nhân hóa là gì?
-Trợ lý: Nhân hóa là cách dùng từ ngữ vốn chỉ hoạt động, tính chất của người để miêu tả sự vật, làm câu văn sinh động hơn.
-
-Người dùng: Hello, who are you?
-Trợ lý: Hi! I am Mini AI v3 running offline on your PC.
-
-Người dùng: Cách thêm dữ liệu học mới nhanh trên giao diện web?
-Trợ lý: Mở modal Ghi chú, dán cặp Người dùng / Trợ lý rồi bấm nút Vào corpus để nối thêm vào corpus_vi.txt.
-
-Người dùng: Làm sao để giải bài toán có lời văn chính xác?
-Trợ lý: Đọc kỹ đề để xác định dữ kiện đã cho và câu hỏi, lập sơ đồ hoặc tóm tắt ngắn rồi kiểm tra lại phép tính.
-
-Người dùng: Overfitting là gì?
-Trợ lý: Overfitting xảy ra khi mô hình học thuộc lòng dữ liệu huấn luyện (Train Loss rất thấp) nhưng đoán kém trên dữ liệu mới (Val Loss cao).
-
-Người dùng: Cách viết mở bài văn miêu tả hay?
-Trợ lý: Có thể mở bài trực tiếp giới thiệu đối tượng hoặc mở bài gián tiếp từ cảm xúc, kỷ niệm để tạo sự tự nhiên.
-
-Người dùng: 1+1 bằng bao nhiêu?
-Suy luận: Phép cộng số nguyên 1 + 1.
-Trợ lý: Kết quả của 1+1 là 2.
-
-Người dùng: Đắk Lắk có gì nổi bật?
-Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak, gắn với nhiều đặc điểm địa lý Tây Nguyên.
-
-Người dùng: Vì sao 2+3 bằng 5?
-Suy luận: Đếm tiếp 3 đơn vị bắt đầu từ 2.
-Trợ lý: Khi bắt đầu từ 2 và cộng thêm 3 bước (3, 4, 5), ta thu được 5.
-
-Người dùng: Vì sao nên bật RAG khi dùng Mini Gemini?
-Trợ lý: RAG giúp tìm đúng đoạn ghi chú liên quan từ corpus_vi.txt và thư mục notes/, giảm tình trạng AI trả lời sai hoặc bịa.
-
-Người dùng: Translate "good morning" to Vietnamese.
-Trợ lý: "Good morning" nghĩa là "Chào buổi sáng".
-
-Người dùng: Phòng STEM có máy cắt laser Falcon thì nên lưu ý gì?
-Suy luận: Nêu nguyên tắc an toàn cơ bản cho máy cắt laser.
-Trợ lý: Luôn bật hút khói, đeo kính bảo hộ đúng bước sóng và không cắt vật liệu chứa PVC.
-
-Người dùng: What is Python?
-Trợ lý: Python is a popular programming language used for automation, web apps, and AI.
-
-Người dùng: Kiểm tra nhanh trạng thái máy và cho biết hôm nay ngày mấy.
-Suy luận: Cần 2 công cụ độc lập là đồng hồ hệ thống (TIME) và thông số máy (SYS), không cần tra mạng.
-Hành động: gọi TIME + SYS -> đối chiếu RAM/CPU -> tổng hợp.
-Trợ lý: Tôi đã kiểm tra đồng hồ máy và thông tin hệ thống cục bộ để trả lời chính xác, không suy đoán.
+Người dùng: Can you speak English and Vietnamese?
+Trợ lý: Yes, I can handle basic English and Vietnamese sentences from my corpus.
 
 Người dùng: Vì sao 1+1 bằng 2?
 Suy luận: Gộp 1 đơn vị với 1 đơn vị theo quy tắc đếm thập phân.
 Trợ lý: Vì thêm 1 đơn vị vào 1 đơn vị sẽ sang bước đếm tiếp theo là 2.
 
-Người dùng: Can you speak English and Vietnamese?
-Trợ lý: Yes, I can handle basic English and Vietnamese sentences from my corpus.
-
-Người dùng: Chu vi hình chữ nhật tính thế nào?
-Trợ lý: Chu vi hình chữ nhật bằng chiều dài cộng chiều rộng rồi nhân với 2 (cùng đơn vị đo).
-
 Người dùng: RAG trong Mini Gemini v7.2 hoạt động thế nào?
 Suy luận: Tìm đoạn ghi chú liên quan từ corpus_vi.txt và thư mục notes/ trước khi gọi mô hình Ollama.
 Trợ lý: Hệ thống tách từ khóa tiếng Việt không dấu, chấm điểm trùng khớp và chèn tối đa 2 đoạn phù hợp kèm tên nguồn vào ngữ cảnh.
 
-Người dùng: Mini Gemini v6.2 cải thiện gì?
-Suy luận: Tóm tắt nâng cấp từ v6.0 lên v6.2.
-Trợ lý: v6.2 thêm mẫu dữ liệu STEM/logic, lọc lặp câu ngắn và giữ kết nối LAN/Wi-Fi ổn định.
+Người dùng: Làm sao để giải bài toán có lời văn chính xác?
+Trợ lý: Đọc kỹ đề để xác định dữ kiện đã cho và câu hỏi, lập sơ đồ hoặc tóm tắt ngắn rồi kiểm tra lại phép tính.
 
 Người dùng: Cách kiểm tra cú pháp một file Python nhanh nhất là gì?
 Trợ lý: Chạy lệnh python -m py_compile ten_file.py để phát hiện lỗi cú pháp mà không cần thực thi chương trình.
 
 Người dùng: Chào bạn, bạn là ai?
-Trợ lý: Chào bạn, mình là Mini Gemini chạy cục bộ trên máy của bạn. Mình có thể hỗ trợ tra cứu ghi chú và trả lời các câu hỏi cơ bản.
+Trợ lý: Mình là Mini AI chạy cục bộ trên máy tính của bạn, hỗ trợ tra cứu ghi chú và thử nghiệm mô hình.
 
-Người dùng: Làm sao giảm giật lag khi vừa train vừa mở trình duyệt?
-Trợ lý: Nên giới hạn số luồng CPU xuống 2 bằng biến môi trường OMP_NUM_THREADS=2 và đóng bớt các tab không cần thiết.
+Người dùng: Mini Gemini v6.2 cải thiện gì?
+Suy luận: Tóm tắt nâng cấp từ v6.0 lên v6.2.
+Trợ lý: v6.2 thêm mẫu dữ liệu STEM/logic, lọc lặp câu ngắn và giữ kết nối LAN/Wi-Fi ổn định.
 
-Người dùng: Mini Gemini v6.0 khác gì v5.0?
-Suy luận: So sánh nâng cấp giữa v5.0 và v6.0 trong web_app.py.
-Trợ lý: v6.0 thêm intent routing rõ ràng hơn, tách phần Suy luận khỏi Trợ lý, hỗ trợ lưu phiên sessions_v6.json và ưu tiên ngữ cảnh hội thoại tốt hơn.
+Người dùng: Mini Gemini v6.3 khác gì v6.2?
+Suy luận: Tóm tắt bản cập nhật tập trung vào sao lưu checkpoint, chống lỗi mã hóa và giữ LAN/Wi-Fi.
+Trợ lý: v6.3 ưu tiên sao lưu mini_ai_v3.pth trước khi huấn luyện, làm sạch BOM UTF-8 và giữ kết nối 0.0.0.0:8000 ổn định.
 
 Xin chào, mình là Mini AI chạy hoàn toàn ngoại tuyến trên máy tính.
 Đắk Lắk có cao nguyên bazan rộng lớn, rừng thông và hồ Lắk thơ mộng.
@@ -114,96 +48,222 @@ Hỏi: Mini AI chạy ở đâu?
 Hỏi: Làm sao để mô hình viết tiếng Việt tốt hơn?
 Đáp: Cần bộ dữ liệu tiếng Việt dài hơn, sạch hơn và có nhiều bước huấn luyện.
 
-Người dùng: Vì sao không nên mở nhiều tab trình duyệt trên máy RAM 8GB?
-Trợ lý: Vì mỗi tab và mô hình Ollama đều tốn RAM; nếu vượt 8GB máy sẽ phải dùng ổ cứng làm swap gây chậm đáng kể.
+Người dùng: Làm sao để nhận biết mô hình đang bị overfitting khi xem log train?
+Suy luận: Bước 1) So sánh hai chỉ số Train Loss và Val Loss qua từng mốc step. Bước 2) Nếu cả hai cùng giảm thì mô hình đang học tốt. Bước 3) Nếu Train Loss giảm mạnh về gần 0 nhưng Val Loss lại chững hoặc tăng lên, nghĩa là mô hình đang học thuộc dữ liệu cũ thay vì khái quát hóa. Bước 4) Khắc phục bằng cách dùng SAVE_BEST_ONLY=1 (lưu checkpoint có Val Loss thấp nhất), thêm dữ liệu đa dạng và giảm số step hoặc learning rate.
+Trợ lý: Dấu hiệu overfitting là Train Loss giảm sâu nhưng Val Loss lại tăng. Cần giữ bản có Val Loss thấp nhất và bổ sung thêm dữ liệu huấn luyện chất lượng.
 
-Người dùng: Tây Nguyên gồm những tỉnh nào nổi tiếng về cà phê?
-Trợ lý: Vùng Tây Nguyên có nhiều vùng trồng cà phê lớn, nổi bật nhất là Đắk Lắk, Gia Lai, Đắk Nông, Lâm Đồng và Kon Tum.
-
-Người dùng: Đặc sản nổi tiếng của Đắk Lắk là gì?
-Trợ lý: Đắk Lắk nổi tiếng với cà phê Buôn Ma Thuột, bơ sáp, sầu riêng, mật ong hoa cà phê và cơm lam gà nướng.
-
-Người dùng: Mini Gemini v6.3 khác gì v6.2?
-Suy luận: Tóm tắt bản cập nhật tập trung vào sao lưu checkpoint, chống lỗi mã hóa và giữ LAN/Wi-Fi.
-Trợ lý: v6.3 ưu tiên sao lưu mini_ai_v3.pth trước khi huấn luyện, làm sạch BOM UTF-8 và giữ kết nối 0.0.0.0:8000 ổn định.
-
-Người dùng: Khi nào nên dùng qwen2.5:1.5b?
-Trợ lý: Nên dùng qwen2.5:1.5b cho hỏi đáp tiếng Việt hàng ngày vì phản hồi nhanh và nhẹ RAM trên máy i3-3210.
-
-Người dùng: File notes/ nên chứa những định dạng nào?
-Trợ lý: Thư mục notes/ hỗ trợ tốt nhất file .txt và .md (có thể chỉnh sửa trên web), cùng file .docx và .pdf tùy chọn để tra cứu RAG.
-
-Người dùng: Diện tích hình vuông tính thế nào?
-Trợ lý: Diện tích hình vuông bằng độ dài một cạnh nhân với chính nó.
-
-Người dùng: Đắk Lắk nằm ở đâu?
-Trợ lý: Đắk Lắk là một tỉnh nằm ở trung tâm vùng Tây Nguyên của Việt Nam, nổi tiếng với cà phê, cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak.
+Người dùng: Mini Gemini v6.0 khác gì v5.0?
+Suy luận: So sánh nâng cấp giữa v5.0 và v6.0 trong web_app.py.
+Trợ lý: v6.0 thêm intent routing rõ ràng hơn, tách phần Suy luận khỏi Trợ lý, hỗ trợ lưu phiên sessions_v6.json và ưu tiên ngữ cảnh hội thoại tốt hơn.
 
 Người dùng: Khác nhau giữa tính nhanh và giải thích là gì?
 Suy luận: Phân biệt kết quả số học với lý do/quy tắc phía sau.
 Trợ lý: Tính nhanh đưa ra đáp án trực tiếp, còn giải thích trình bày quy tắc hoặc ngữ cảnh dẫn đến đáp án đó.
 
-Người dùng: Khi nào nên dùng qwen2.5-coder:3b?
-Trợ lý: Nên dùng qwen2.5-coder:3b khi cần viết, giải thích hoặc tìm lỗi mã nguồn Python, HTML, JavaScript.
+Người dùng: What is Python?
+Trợ lý: Python is a popular programming language used for automation, web apps, and AI.
 
 Người dùng: Xin chào, bạn là ai?
 Trợ lý: Xin chào! Mình là Mini AI v3 chạy ngoại tuyến trên máy tính của bạn.
 
-Người dùng: Chào bạn, bạn là ai?
-Trợ lý: Mình là Mini AI chạy cục bộ trên máy tính của bạn, hỗ trợ tra cứu ghi chú và thử nghiệm mô hình.
-
-Người dùng: 15 chia 3 bằng mấy?
-Suy luận: Phép chia số nguyên 15 / 3.
-Trợ lý: Kết quả của 15 chia 3 là 5.
+Người dùng: Khi nào nên dùng qwen2.5:1.5b?
+Trợ lý: Nên dùng qwen2.5:1.5b cho hỏi đáp tiếng Việt hàng ngày vì phản hồi nhanh và nhẹ RAM trên máy i3-3210.
 
 Người dùng: Khi gọi Ollama hoặc mạng bị chậm thì nên làm gì?
 Suy luận: Xử lý fallback để không treo giao diện lớp học.
 Trợ lý: Đặt timeout ngắn, báo rõ trạng thái offline/LAN và quay về phản hồi cục bộ thay vì đứng máy.
 
-Người dùng: Cách ôn thi IOE hiệu quả là gì?
-Trợ lý: Nên luyện từ vựng theo chủ đề mỗi ngày, làm đề nghe ngắn, ghi lại các câu hay sai và ôn lại trước khi thi.
+Người dùng: Nếu chương trình Python báo lỗi HTTP 404 khi gọi API model AI thì cần kiểm tra theo thứ tự nào?
+Suy luận: Bước 1) Đọc kỹ mã lỗi: HTTP 404 nghĩa là đường dẫn hoặc tên model không tồn tại hoặc tài khoản không có quyền truy cập. Bước 2) Phân biệt lỗi key với lỗi tên model: nếu sai key thường là 401/403, còn 404 là do model ID cũ hoặc sai endpoint. Bước 3) Gọi endpoint danh sách model (/models) để xem model nào đang hoạt động. Bước 4) Thay bằng model ID hợp lệ và test lại một câu ngắn trước khi đưa vào ứng dụng.
+Trợ lý: Khi gặp HTTP 404, hãy kiểm tra endpoint và gọi API `/models` để xem danh sách model còn hoạt động, sau đó cập nhật lại tên model mới và chạy thử để xác nhận.
+
+Người dùng: Tại sao nên dùng đường dẫn tương đối trên ổ E?
+Trợ lý: Đường dẫn tương đối giúp project vẫn chạy đúng ngay cả khi cắm ổ rời sang máy khác và bị đổi sang ký tự ổ D, F hay G.
+
+Người dùng: Vì sao nên bật RAG khi dùng Mini Gemini?
+Trợ lý: RAG giúp tìm đúng đoạn ghi chú liên quan từ corpus_vi.txt và thư mục notes/, giảm tình trạng AI trả lời sai hoặc bịa.
+
+Người dùng: Diện tích hình vuông tính thế nào?
+Trợ lý: Diện tích hình vuông bằng độ dài một cạnh nhân với chính nó.
+
+Người dùng: Cấu trúc câu thì hiện tại đơn trong tiếng Anh là gì?
+Trợ lý: Chủ ngữ cộng động từ nguyên mẫu (thêm s hoặc es với he, she, it) dùng để diễn tả thói quen và sự thật hiển nhiên.
+
+Người dùng: Nếu máy tính chỉ có 4 GB RAM trống và CPU cũ, nên thiết lập huấn luyện như thế nào?
+Suy luận: Bước 1) Kiểm tra giới hạn tài nguyên: CPU ít nhân và RAM hẹp dễ bị treo hoặc tràn bộ nhớ nếu batch quá lớn. Bước 2) Giới hạn số luồng CPU (OMP_NUM_THREADS=2, CPU_THREADS=2) để máy vẫn mượt khi chạy nền. Bước 3) Chọn số step vừa phải, bật SAVE_BEST_ONLY=1 và sao lưu checkpoint cũ trước khi train. Bước 4) Kiểm tra RAM trống trước khi bắt đầu và cảnh báo nếu dưới 1024 MB.
+Trợ lý: Nên giới hạn 2 luồng CPU, kiểm tra RAM trống trước khi chạy, bật SAVE_BEST_ONLY=1 và tự động sao lưu model cũ để tránh treo máy hoặc mất bản tốt.
+
+Người dùng: Phân số tối giản là gì?
+Trợ lý: Phân số tối giản là phân số mà tử số và mẫu số không cùng chia hết cho số tự nhiên nào lớn hơn 1.
+
+Người dùng: Tại sao mô hình bị HTTP 429 và cách xử lý bền vững nhất là gì?
+Suy luận: Bước 1) Xác định nguyên nhân: HTTP 429 nghĩa là vượt giới hạn số lần gọi (rate limit) hoặc hết quota của provider. Bước 2) Nếu thử lại ngay lập tức sẽ tiếp tục lỗi. Bước 3) Cách xử lý bền vững gồm: giảm tần suất gọi, thêm cơ chế chờ tăng dần (backoff), và tự động chuyển sang model dự phòng (fallback). Bước 4) Ghi log rõ nhà cung cấp bị 429 để người dùng biết nguyên nhân.
+Trợ lý: HTTP 429 do quá tải hoặc hết hạn mức. Nên thêm cơ chế tự động fallback sang model dự phòng (ví dụ từ Gemini sang Groq hoặc OpenRouter) và chờ vài giây trước khi thử lại.
+
+Người dùng: Trước khi rút ổ cứng rời E cần làm gì?
+Trợ lý: Chạy Stop_Mini_AI.bat để tắt sạch web_app.py và ollama.exe, sau đó chọn Eject an toàn để tránh hỏng dữ liệu.
 
 Người dùng: Bạn có biết tiếng Anh và tiếng Việt không?
 Trợ lý: Có, mình có thể xử lý các câu tiếng Anh và tiếng Việt cơ bản có trong dữ liệu huấn luyện.
+
+Người dùng: Overfitting là gì?
+Trợ lý: Overfitting xảy ra khi mô hình học thuộc lòng dữ liệu huấn luyện (Train Loss rất thấp) nhưng đoán kém trên dữ liệu mới (Val Loss cao).
+
+Người dùng: Hồ Lắk nằm ở đâu?
+Trợ lý: Hồ Lắk nằm tại huyện Lắk, tỉnh Đắk Lắk, là hồ nước ngọt tự nhiên lớn nổi tiếng của Tây Nguyên.
+
+Người dùng: KV-cache giúp ích gì cho mini-ai-word-v4?
+Trợ lý: KV-cache lưu lại khóa và giá trị của các token trước đó để không phải tính lại từ đầu, giúp sinh chữ trên CPU nhanh hơn nhiều.
+
+Người dùng: Cách ôn thi IOE hiệu quả là gì?
+Trợ lý: Nên luyện từ vựng theo chủ đề mỗi ngày, làm đề nghe ngắn, ghi lại các câu hay sai và ôn lại trước khi thi.
+
+Người dùng: Phòng STEM có máy cắt laser Falcon thì nên lưu ý gì?
+Suy luận: Nêu nguyên tắc an toàn cơ bản cho máy cắt laser.
+Trợ lý: Luôn bật hút khói, đeo kính bảo hộ đúng bước sóng và không cắt vật liệu chứa PVC.
+
+Người dùng: Vì sao không nên mở nhiều tab trình duyệt trên máy RAM 8GB?
+Trợ lý: Vì mỗi tab và mô hình Ollama đều tốn RAM; nếu vượt 8GB máy sẽ phải dùng ổ cứng làm swap gây chậm đáng kể.
+
+Người dùng: Hello, who are you?
+Trợ lý: Hi! I am Mini AI v3 running offline on your PC.
+
+Người dùng: Biện pháp nhân hóa là gì?
+Trợ lý: Nhân hóa là cách dùng từ ngữ vốn chỉ hoạt động, tính chất của người để miêu tả sự vật, làm câu văn sinh động hơn.
+
+Người dùng: Làm sao để trả lời đúng hơn khi chạy offline?
+Trợ lý: Kết hợp dữ liệu hỏi-đáp sạch trong corpus_vi.txt với cơ chế tìm đoạn liên quan trước khi sinh câu.
+
+Người dùng: Python là gì?
+Trợ lý: Python là một ngôn ngữ lập trình phổ biến dùng cho tự động hóa, web và AI.
+
+Người dùng: Một đoàn tàu đi 120 km mất 2 giờ, sau đó nghỉ 30 phút rồi đi tiếp 90 km trong 1,5 giờ. Vận tốc trung bình toàn hành trình là bao nhiêu?
+Suy luận: Bước 1) Tổng quãng đường là 120 + 90 = 210 km. Bước 2) Tổng thời gian cả hành trình (tính cả thời gian nghỉ) là 2 + 0,5 + 1,5 = 4 giờ. Bước 3) Áp dụng công thức v_tb = Tổng quãng đường / Tổng thời gian = 210 / 4 = 52,5 km/h. Bước 4) Tự kiểm tra: không được lấy trung bình cộng hai vận tốc (60 và 60) mà bỏ qua thời gian nghỉ 30 phút.
+Trợ lý: Vận tốc trung bình toàn hành trình là 52,5 km/h (210 km chia cho tổng thời gian 4 giờ, bao gồm 30 phút nghỉ).
+
+Người dùng: Đắk Lắk nằm ở đâu?
+Trợ lý: Đắk Lắk là một tỉnh nằm ở trung tâm vùng Tây Nguyên của Việt Nam, nổi tiếng với cà phê, cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak.
+
+Người dùng: Cách thêm dữ liệu học mới nhanh trên giao diện web?
+Trợ lý: Mở modal Ghi chú, dán cặp Người dùng / Trợ lý rồi bấm nút Vào corpus để nối thêm vào corpus_vi.txt.
+
+Người dùng: Dịch "cảm ơn" sang tiếng Anh.
+Trợ lý: "Cảm ơn" trong tiếng Anh là "Thank you".
+
+Người dùng: Một cửa hàng có 24 quyển vở, bán được 1/3 buổi sáng và thêm 5 quyển buổi chiều. Còn lại bao nhiêu quyển?
+Suy luận: Bước 1) Tổng số vở ban đầu là 24. Bước 2) Số vở bán buổi sáng là 24 / 3 = 8 quyển. Bước 3) Số vở bán buổi chiều là 5 quyển, vậy tổng đã bán là 8 + 5 = 13 quyển. Bước 4) Số vở còn lại là 24 - 13 = 11 quyển. Kiểm tra ngược: 11 + 5 + 8 = 24, khớp đề bài.
+Trợ lý: Cửa hàng còn lại 11 quyển vở (buổi sáng bán 8 quyển, buổi chiều bán 5 quyển, tổng bán 13 quyển).
+
+Người dùng: So sánh khi nào nên dùng model Local và khi nào nên dùng model Cloud?
+Suy luận: Bước 1) Xét yêu cầu bảo mật và mạng: nếu mất Internet hoặc dữ liệu nhạy cảm không được rời khỏi máy, bắt buộc dùng Local. Bước 2) Xét độ phức tạp bài toán: câu hỏi ngắn, tra cứu ghi chú RAG có thể xử lý bằng Local để tiết kiệm quota. Bước 3) Với lập trình phức tạp, suy luận dài hoặc cần tốc độ cao mà CPU yếu không đáp ứng kịp, dùng Cloud API. Bước 4) Kết hợp cả hai giúp vừa chủ động offline vừa linh hoạt khi online.
+Trợ lý: Dùng model Local khi cần chạy offline, bảo mật dữ liệu và tra cứu ghi chú nhanh; dùng model Cloud khi cần suy luận sâu, lập trình khó hoặc tốc độ phản hồi nhanh hơn CPU.
+
+Người dùng: Buôn Ma Thuột có gì nổi bật?
+Trợ lý: Buôn Ma Thuột là thành phố tỉnh lỵ của Đắk Lắk, được mệnh danh là thủ phủ cà phê của Việt Nam với Lễ hội Cà phê tổ chức định kỳ.
+
+Người dùng: 1+1 bằng bao nhiêu?
+Suy luận: Phép cộng số nguyên 1 + 1.
+Trợ lý: Kết quả của 1+1 là 2.
+
+Người dùng: Khi một file .bat báo lỗi ". was unexpected at this time." thì nguyên nhân thường là gì?
+Suy luận: Bước 1) Nhận diện bối cảnh: lỗi này đặc trưng của cmd.exe khi phân tích khối lệnh if (...) hoặc for (...). Bước 2) Nguyên nhân phổ biến nhất là bên trong khối có ký tự ngoặc đơn đóng ")" chưa được thoát (ví dụ trong câu lệnh echo). Bước 3) cmd.exe hiểu nhầm dấu ")" đó là kết thúc khối lệnh, làm phần chữ phía sau bị dư và báo lỗi. Bước 4) Sửa bằng cách bỏ ngoặc đơn trong echo hoặc thoát bằng dấu mũ "^)".
+Trợ lý: Lỗi này thường do trong khối `if (...)` hoặc `for (...)` có dấu `)` nằm trong câu lệnh `echo`, khiến cmd.exe đóng khối lệnh sớm. Hãy xóa dấu ngoặc hoặc thoát bằng `^)`.
 
 Người dùng: Làm sao để mang ổ E sang máy khác dùng?
 Suy luận: Dùng đường dẫn tương đối trong web_app.py, train_v3.py và start_ai.bat để không phụ thuộc ký tự ổ đĩa cố định.
 Trợ lý: Chỉ cần máy mới có Python 3 (cùng PyTorch nếu dùng mini-ai-v3) và Ollama; mô hình Ollama nằm sẵn trong thư mục OllamaModels trên ổ rời.
 
-Người dùng: Trước khi rút ổ cứng rời E cần làm gì?
-Trợ lý: Chạy Stop_Mini_AI.bat để tắt sạch web_app.py và ollama.exe, sau đó chọn Eject an toàn để tránh hỏng dữ liệu.
+Người dùng: Làm sao để đánh giá xem một phiên bản model mới có thực sự tốt hơn bản cũ không?
+Suy luận: Bước 1) Không chỉ nhìn Train Loss vì dễ nhầm do overfitting. Bước 2) So sánh Val Loss trên cùng tập dữ liệu kiểm tra. Bước 3) Chạy bộ test chuẩn (như eval_mini_ai.py) gồm các câu hỏi thực tế về RAG, tool routing và chất lượng trả lời. Bước 4) Đo thêm tốc độ phản hồi và kiểm tra các câu hỏi cũ để chắc chắn mô hình không bị "quên" kiến thức trước đó.
+Trợ lý: Cần so sánh Val Loss, chạy bộ kiểm tra chuẩn trên câu hỏi thực tế, đo tốc độ sinh chữ và kiểm tra cả câu hỏi cũ để đảm bảo model mới tốt hơn toàn diện.
 
-Người dùng: Khi nào nên tắt công tắc Tools?
-Trợ lý: Nên tắt Tools khi chỉ muốn trò chuyện bình thường và không cần AI tự gọi công cụ kiểm tra file hay hệ thống.
+Người dùng: Suy luận sâu là gì và vì sao quan trọng?
+Suy luận: Bước 1) Xác định mục tiêu câu hỏi, tránh trả lời theo cảm tính. Bước 2) Chia vấn đề lớn thành các bước nhỏ có thể kiểm chứng. Bước 3) Xem xét giả định, dữ kiện thiếu và trường hợp ngoại lệ. Bước 4) Tự kiểm tra lại kết quả trước khi kết luận ngắn gọn.
+Trợ lý: Suy luận sâu là cách phân tích vấn đề theo từng bước rõ ràng, kiểm tra giả định và tự rà soát lỗi trước khi đưa ra đáp án, giúp câu trả lời chính xác và đáng tin cậy hơn.
 
-Người dùng: Hồ Lắk nằm ở đâu?
-Trợ lý: Hồ Lắk nằm tại huyện Lắk, tỉnh Đắk Lắk, là hồ nước ngọt tự nhiên lớn nổi tiếng của Tây Nguyên.
+Người dùng: Chu vi hình chữ nhật tính thế nào?
+Trợ lý: Chu vi hình chữ nhật bằng chiều dài cộng chiều rộng rồi nhân với 2 (cùng đơn vị đo).
 
-Người dùng: BM25 trong rag.py là gì?
-Trợ lý: BM25 là thuật toán xếp hạng văn bản nhẹ, thuần Python, rất phù hợp để tìm đoạn ghi chú nhanh trên CPU yếu.
+Người dùng: Làm sao giảm giật lag khi vừa train vừa mở trình duyệt?
+Trợ lý: Nên giới hạn số luồng CPU xuống 2 bằng biến môi trường OMP_NUM_THREADS=2 và đóng bớt các tab không cần thiết.
+
+Người dùng: Cách giảm overfitting khi tự huấn luyện mô hình nhỏ?
+Trợ lý: Bổ sung thêm dữ liệu đa dạng, loại bỏ đoạn trùng lặp và theo dõi Val Loss để chọn checkpoint hợp lý.
+
+Người dùng: Cách viết mở bài văn miêu tả hay?
+Trợ lý: Có thể mở bài trực tiếp giới thiệu đối tượng hoặc mở bài gián tiếp từ cảm xúc, kỷ niệm để tạo sự tự nhiên.
+
+Người dùng: Translate "good morning" to Vietnamese.
+Trợ lý: "Good morning" nghĩa là "Chào buổi sáng".
+
+Người dùng: Khi nào nên dùng qwen2.5-coder:3b?
+Trợ lý: Nên dùng qwen2.5-coder:3b khi cần viết, giải thích hoặc tìm lỗi mã nguồn Python, HTML, JavaScript.
+
+Người dùng: Hãy suy luận xem có nên bật tự động train mỗi khi mở máy hay không?
+Suy luận: Bước 1) Xem xét lợi ích: tận dụng thời gian đầu ngày để cập nhật model nếu bạn thường xuyên thêm ghi chú mới. Bước 2) Xem xét chi phí: train trên CPU tốn điện và chiếm tài nguyên trong vài phút ngay khi bật máy. Bước 3) Kiểm tra điều kiện: nên đặt trễ 1 phút sau khi đăng nhập (PT1M) và chỉ dùng 2 luồng để không làm chậm lúc mở ứng dụng. Bước 4) Nếu dữ liệu corpus_vi.txt chưa thay đổi, train lặp lại nhiều lần dễ gây overfit nên cần theo dõi Val Loss.
+Trợ lý: Có thể bật tự động train kèm độ trễ 1 phút và giới hạn 2 luồng CPU để không làm đơ máy, nhưng chỉ nên giữ lâu dài khi bạn thường xuyên bổ sung dữ liệu mới cho corpus_vi.txt.
 
 Người dùng: Gắn tag cho ghi chú để làm gì?
 Trợ lý: Gắn tag như ioe, van, ai giúp lọc nhanh các file ghi chú theo chủ đề khi thư mục notes/ ngày càng nhiều.
-
-Người dùng: Biện pháp so sánh trong tiếng Việt là gì?
-Trợ lý: So sánh là đối chiếu sự vật, hiện tượng này với sự vật, hiện tượng khác có nét tương đồng để tăng sức gợi hình.
-
-Người dùng: Làm sao để học từ vựng tiếng Anh nhớ lâu?
-Trợ lý: Học theo cụm từ trong câu ngắn, lặp lại ngắt quãng và tự đặt ví dụ gần với đời sống hàng ngày.
-
-Người dùng: Làm sao để trả lời đúng hơn khi chạy offline?
-Trợ lý: Kết hợp dữ liệu hỏi-đáp sạch trong corpus_vi.txt với cơ chế tìm đoạn liên quan trước khi sinh câu.
-
-Người dùng: Cấu trúc câu thì hiện tại đơn trong tiếng Anh là gì?
-Trợ lý: Chủ ngữ cộng động từ nguyên mẫu (thêm s hoặc es với he, she, it) dùng để diễn tả thói quen và sự thật hiển nhiên.
 
 Người dùng: Tra cứu tài liệu mới nhất trên mạng về chuẩn an toàn laser lớp học.
 Suy luận: Câu hỏi cần thông tin ngoài corpus_vi.txt; kiểm tra công tắc Internet trước khi gọi WEB.
 Hành động: nếu Internet=ON thì gọi WEB có giới hạn thời gian; nếu Internet=OFF thì báo rõ đang chạy offline và dùng kiến thức nội bộ.
 Trợ lý: Khi bật chế độ Internet, hệ thống sẽ tóm tắt nguồn tải về và tách rõ phần kiểm chứng được với phần chưa chắc.
 
+Người dùng: 2+3 bằng bao nhiêu?
+Suy luận: Phép cộng số nguyên 2 + 3.
+Trợ lý: Kết quả của 2+3 là 5.
+
+Người dùng: Trước khi kết thúc một tác vụ lập trình quan trọng, nên tự kiểm tra những bước nào?
+Suy luận: Bước 1) Kiểm tra cú pháp và lỗi import của các file vừa sửa. Bước 2) Chạy thử trực tiếp đúng luồng người dùng (hoặc test tự động) để lấy bằng chứng chạy thật. Bước 3) Kiểm tra git diff để đảm bảo không vô tình sửa thừa hoặc để lộ API key. Bước 4) Chỉ báo cáo hoàn thành sau khi đã xác nhận đầu ra thực tế khớp yêu cầu.
+Trợ lý: Luôn kiểm tra cú pháp, chạy test thực tế, rà soát `git diff` (đảm bảo không lộ key) và xác nhận kết quả đầu ra trước khi coi là hoàn tất.
+
+Người dùng: Kiểm tra nhanh trạng thái máy và cho biết hôm nay ngày mấy.
+Suy luận: Cần 2 công cụ độc lập là đồng hồ hệ thống (TIME) và thông số máy (SYS), không cần tra mạng.
+Hành động: gọi TIME + SYS -> đối chiếu RAM/CPU -> tổng hợp.
+Trợ lý: Tôi đã kiểm tra đồng hồ máy và thông tin hệ thống cục bộ để trả lời chính xác, không suy đoán.
+
+Người dùng: An cao hơn Bình, Bình cao hơn Chi, nhưng Dũng lại thấp hơn Chi. Ai cao nhất và ai thấp nhất?
+Suy luận: Bước 1) Chuyển các dữ kiện thành chuỗi so sánh: An > Bình và Bình > Chi, suy ra An > Bình > Chi. Bước 2) Thêm dữ kiện Dũng < Chi, nối vào chuỗi được An > Bình > Chi > Dũng. Bước 3) Đối chiếu lại từng câu trong đề để chắc không đảo chiều so sánh. Bước 4) Kết luận đầu và cuối chuỗi.
+Trợ lý: An cao nhất và Dũng thấp nhất (thứ tự từ cao đến thấp: An > Bình > Chi > Dũng).
+
+Người dùng: Tìm điểm yếu của hệ thống RAG chỉ dùng khớp từ khóa đơn thuần?
+Suy luận: Bước 1) Khớp từ khóa chỉ tìm đúng mặt chữ xuất hiện trong câu hỏi. Bước 2) Nếu người dùng dùng từ đồng nghĩa hoặc cách diễn đạt khác (ví dụ "khóa bí mật" thay vì "API key"), tìm kiếm dễ bị bỏ sót. Bước 3) Các từ phổ biến xuất hiện quá nhiều làm nhiễu kết quả nếu không có trọng số. Bước 4) BM25 cải thiện phần trọng số và độ dài đoạn, còn về lâu dài có thể kết hợp thêm tìm kiếm ngữ nghĩa (embedding).
+Trợ lý: Khớp từ khóa dễ bỏ sót từ đồng nghĩa và bị nhiễu bởi từ lặp nhiều. Có thể dùng BM25 để xếp hạng chính xác hơn, và nâng cấp thêm embedding khi cần hiểu ngữ nghĩa sâu.
+
+Người dùng: Chào bạn, bạn là ai?
+Trợ lý: Chào bạn, mình là Mini Gemini chạy cục bộ trên máy của bạn. Mình có thể hỗ trợ tra cứu ghi chú và trả lời các câu hỏi cơ bản.
+
 Người dùng: Thời tiết ở Buôn Ma Thuột thường thế nào?
 Trợ lý: Buôn Ma Thuột có hai mùa rõ rệt là mùa mưa và mùa khô, khí hậu cao nguyên tương đối mát mẻ.
 
 Người dùng: Chư Yang Lak là gì?
 Trợ lý: Chư Yang Lak là một đỉnh núi cao thuộc địa phận tỉnh Đắk Lắk, gắn với cảnh quan rừng và địa lý Tây Nguyên.
+
+Người dùng: Tại sao file cấu hình chứa API key phải đưa vào .gitignore?
+Suy luận: Bước 1) Phân tích rủi ro: mọi file được commit và push lên GitHub công khai có thể bị bot quét tự động trong vài giây. Bước 2) Nếu API key bị lộ, người khác có thể dùng hết hạn mức hoặc phát sinh chi phí. Bước 3) Vì vậy file nhạy cảm như cloud_config.json phải nằm trong .gitignore để chỉ lưu cục bộ. Bước 4) Nếu lỡ đẩy lên Git thì phải thu hồi (revoke) key cũ và tạo key mới ngay.
+Trợ lý: Phải đưa file chứa API key vào .gitignore để tránh làm lộ khóa bí mật khi đẩy code lên GitHub, giúp bảo vệ tài khoản và hạn mức sử dụng.
+
+Người dùng: BM25 trong rag.py là gì?
+Trợ lý: BM25 là thuật toán xếp hạng văn bản nhẹ, thuần Python, rất phù hợp để tìm đoạn ghi chú nhanh trên CPU yếu.
+
+Người dùng: Đắk Lắk có gì nổi bật?
+Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak, gắn với nhiều đặc điểm địa lý Tây Nguyên.
+
+Người dùng: Làm sao để học từ vựng tiếng Anh nhớ lâu?
+Trợ lý: Học theo cụm từ trong câu ngắn, lặp lại ngắt quãng và tự đặt ví dụ gần với đời sống hàng ngày.
+
+Người dùng: Vì sao 2+3 bằng 5?
+Suy luận: Đếm tiếp 3 đơn vị bắt đầu từ 2.
+Trợ lý: Khi bắt đầu từ 2 và cộng thêm 3 bước (3, 4, 5), ta thu được 5.
+
+Người dùng: Tây Nguyên gồm những tỉnh nào nổi tiếng về cà phê?
+Trợ lý: Vùng Tây Nguyên có nhiều vùng trồng cà phê lớn, nổi bật nhất là Đắk Lắk, Gia Lai, Đắk Nông, Lâm Đồng và Kon Tum.
+
+Người dùng: 15 chia 3 bằng mấy?
+Suy luận: Phép chia số nguyên 15 / 3.
+Trợ lý: Kết quả của 15 chia 3 là 5.
+
+Người dùng: File notes/ nên chứa những định dạng nào?
+Trợ lý: Thư mục notes/ hỗ trợ tốt nhất file .txt và .md (có thể chỉnh sửa trên web), cùng file .docx và .pdf tùy chọn để tra cứu RAG.

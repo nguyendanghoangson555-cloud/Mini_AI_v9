@@ -9,6 +9,21 @@ from rag import grep_notes
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
+BLOCKED_FILES = {
+    "cloud_config.json",
+    "chat_sessions.json",
+    ".env",
+}
+
+
+def _is_blocked_filename(name):
+    low = os.path.basename(str(name or "")).lower()
+    if low in BLOCKED_FILES:
+        return True
+    if low.startswith("sessions_") and low.endswith(".json"):
+        return True
+    return low.endswith((".key", ".pem", ".env"))
+
 
 def safe_project_path(filename):
     """Resolve a relative filename safely inside the project root (blocks path traversal)."""
@@ -78,6 +93,8 @@ def tool_read_local_note(filename):
     allowed_ext = (".txt", ".md", ".json", ".py", ".bat")
     if not path or not os.path.isfile(path) or not path.lower().endswith(allowed_ext):
         return f"Không thể đọc tệp (chỉ hỗ trợ {', '.join(allowed_ext)}): {filename}"
+    if _is_blocked_filename(path):
+        return f"Từ chối đọc tệp nhạy cảm: {os.path.basename(path)}"
     try:
         with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
             content = f.read(2500)
