@@ -113,6 +113,24 @@ MODES = [
         "supports_images": False,
     },
     {
+        "id": "arduino",
+        "label": "Arduino",
+        "icon": "🔌",
+        "model": "qwen2.5-coder:3b",
+        "description": "Chuyên viết code .ino cho Arduino Uno/Nano/ESP32/ESP8266, sơ đồ nối dây & debug mạch",
+        "system_prompt": (
+            "Bạn là kỹ sư nhúng chuyên lập trình Arduino (Uno, Nano, Mega), ESP32 và ESP8266. "
+            "Khi trả lời bằng tiếng Việt: "
+            "(1) Nêu rõ sơ đồ nối chân (pinout) và lưu ý nguồn 3.3V/5V để tránh cháy mạch; "
+            "(2) Cung cấp code C++ (.ino) sạch, đầy đủ setup()/loop() trong khối ```cpp, "
+            "ưu tiên dùng millis() thay vì delay() dài và ghi chú rõ các thư viện cần cài; "
+            "(3) Nêu ngắn gọn cách kiểm tra trên Serial Monitor và lỗi thường gặp."
+        ),
+        "temperature": 0.2,
+        "num_ctx": 3072,
+        "supports_images": False,
+    },
+    {
         "id": "vision",
         "label": "Đọc ảnh",
         "icon": "🖼️",
