@@ -11,9 +11,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        shell: pwsh
+        run: git clone --branch main --depth 1 https://github.com/${{ github.repository }}.git .
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
