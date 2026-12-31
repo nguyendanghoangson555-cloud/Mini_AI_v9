@@ -14,6 +14,14 @@ on:
         description: "So buoc huan luyen cho moi model"
         default: "250"
         required: false
+      until:
+        description: "Moc gio dia phuong de dung train (HH:MM hoac 'midnight')"
+        default: "midnight"
+        required: false
+      tz:
+        description: "Mui gio IANA cho moc 'until'"
+        default: "Asia/Shanghai"
+        required: false
   push:
     branches: [ main ]
     paths:
@@ -74,11 +82,39 @@ jobs:
           SAVE_BEST_ONLY: "1"
         run: python train_word_v4.py
 
-      - name: Huan luyen v3
+      - name: Huan luyen v3 lien tuc den 12h dem
+        shell: pwsh
         env:
           PYTHONUTF8: "1"
-          TRAIN_STEPS: ${{ github.event.inputs.train_steps || '250' }}
-        run: python train_v3.py
+        run: |
+          $tzId = "${{ github.event.inputs.tz }}"
+          if (-not $tzId) { $tzId = "Asia/Shanghai" }
+          try { $tz = [System.TimeZoneInfo]::FindSystemTimeZoneById($tzId) }
+          catch { $tz = [System.TimeZoneInfo]::FindSystemTimeZoneById("China Standard Time") }
+          $until = "${{ github.event.inputs.until }}"
+          if (-not $until) { $until = "midnight" }
+          $now = [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $tz)
+          if ($until -eq "midnight") {
+            $deadline = $now.Date.AddDays(1)
+          } else {
+            $h, $m = $until.Split(":")
+            $deadline = $now.Date.AddHours([int]$h).AddMinutes([int]$m)
+            if ($deadline -le $now) { $deadline = $deadline.AddDays(1) }
+          }
+          $maxEnd = $now.AddMinutes(330)
+          if ($deadline -gt $maxEnd) {
+            Write-Host "Moc den vuot gioi han job (~6h) -> gioi han tai $($maxEnd.ToString('HH:mm')) gio dia phuong."
+            $deadline = $maxEnd
+          }
+          Write-Host "Bat dau train v3 lien tuc den $($deadline.ToString('yyyy-MM-dd HH:mm')) ($tzId)."
+          $round = 0
+          while ([System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $tz) -lt $deadline) {
+            $round++
+            $remaining = [int]($deadline - [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $tz)).TotalMinutes
+            Write-Host "=== Vong $round (con ~$remaining phut) ==="
+            python train_v3.py
+          }
+          Write-Host "Da den moc, ket thuc sau $round vong."
 
       - name: Danh gia chat luong
         continue-on-error: true
