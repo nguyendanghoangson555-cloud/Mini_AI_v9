@@ -1,0 +1,95 @@
+name: Train Mini AI tren cloud
+
+# Chay huan luyen hoan toan tren GitHub Actions (mien phi), khong phu thuoc may ca nhan.
+# Ket qua (weights + corpus + log danh gia) duoc tai len muc Artifacts cua lan chay.
+
+on:
+  workflow_dispatch:
+    inputs:
+      n_pairs:
+        description: "So cap hoi-dap sinh them bang API cloud"
+        default: "150"
+        required: false
+      train_steps:
+        description: "So buoc huan luyen cho moi model"
+        default: "250"
+        required: false
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/train-cloud.yml"
+      - "gen_corpus_cloud.py"
+      - "corpus_vi.txt"
+
+concurrency:
+  group: train-cloud
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cai Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cai PyTorch ban CPU
+        run: python -m pip install --upgrade pip torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Sinh du lieu bang API cloud
+        shell: pwsh
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          PYTHONUTF8: "1"
+        run: |
+          if (-not ($env:GEMINI_API_KEY -or $env:GROQ_API_KEY -or $env:OPENROUTER_API_KEY)) {
+            Write-Host "Khong co API key secret -> bo qua buoc sinh du lieu, chi huan luyen lai."
+            exit 0
+          }
+          $n = "${{ github.event.inputs.n_pairs }}"
+          if (-not $n) { $n = "150" }
+          python gen_corpus_cloud.py --n $n --batch 10
+
+      - name: Loc trung va xao tron corpus
+        env:
+          PYTHONUTF8: "1"
+        run: python shuffle_corpus.py
+
+      - name: Huan luyen word-v4
+        env:
+          PYTHONUTF8: "1"
+          TRAIN_STEPS: ${{ github.event.inputs.train_steps || '250' }}
+          SAVE_BEST_ONLY: "1"
+        run: python train_word_v4.py
+
+      - name: Huan luyen v3
+        env:
+          PYTHONUTF8: "1"
+          TRAIN_STEPS: ${{ github.event.inputs.train_steps || '250' }}
+        run: python train_v3.py
+
+      - name: Danh gia chat luong
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+        run: python eval_mini_ai.py
+
+      - name: Tai len Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-ai-cloud-models
+          path: |
+            mini_ai_word_v4.pth
+            vocab_word_v4.json
+            mini_ai_v3.pth
+            vocab_v3.json
+            corpus_vi.txt
+            last_eval.txt
+          if-no-files-found: warn
