@@ -45,7 +45,17 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android_standalone
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../standalone-build.log
+
+      - name: Upload failure log to Release
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-logs
+          name: Debug Build Logs
+          files: standalone-build.log
 
       - name: Prepare APK file
         run: cp android_standalone/app/build/outputs/apk/debug/app-debug.apk MiniAI-Standalone.apk
