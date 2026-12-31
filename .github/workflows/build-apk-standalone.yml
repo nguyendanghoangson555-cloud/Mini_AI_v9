@@ -30,6 +30,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 34 SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
       - name: Set up Python 3.12 (for Chaquopy build)
         uses: actions/setup-python@v5
         with:
@@ -42,7 +50,7 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android_standalone
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload Standalone APK
         uses: actions/upload-artifact@v4
