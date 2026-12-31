@@ -5,10 +5,12 @@ Uses a lightweight regex word/punctuation tokenizer so block_size=64 covers
 than character-level models while staying small and CPU-friendly.
 """
 import json
+import math
 import os
 import random
 import re
 import time
+from datetime import datetime, timedelta
 
 import torch
 import torch.nn as nn
@@ -154,6 +156,48 @@ def split_blocks_train_val(text, val_ratio=0.1, seed=42):
     return train_text, val_text
 
 
+def parse_train_until(value):
+    """Doi gia tri TRAIN_UNTIL thanh moc thoi gian dung huan luyen.
+
+    Chap nhan: 'midnight' (12h dem = 00:00), '23:30', '23h30' hoac '24:00'.
+    Tra ve timestamp, hoac None neu khong dat / gia tri khong hop le.
+    """
+    if not value:
+        return None
+    raw = value.strip().lower()
+    now = datetime.now()
+    if raw in ("midnight", "0", "0:00", "00:00", "24:00", "12h", "12h dem"):
+        target = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    else:
+        try:
+            hh, mm = raw.replace("h", ":").split(":")
+            target = now.replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+        except ValueError:
+            print(f"[WARN] TRAIN_UNTIL='{value}' khong hop le, bo qua gioi han thoi gian.", flush=True)
+            return None
+    if target <= now:
+        target += timedelta(days=1)
+    return target.timestamp()
+
+
+def load_warm_start(model, vocab):
+    """Nap lai trong so cu neu vocab khop, de tiep tuc huan luyen qua nhieu dem."""
+    if not (os.path.exists(OUT_PTH) and os.path.exists(OUT_VOCAB)):
+        return False
+    try:
+        with open(OUT_VOCAB, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        if meta.get("vocab") != vocab:
+            print("[INIT] Vocab corpus khac checkpoint cu -> huan luyen moi.", flush=True)
+            return False
+        model.load_state_dict(torch.load(OUT_PTH, map_location="cpu", weights_only=True))
+        print(f"[RESUME] Tiep tuc tu checkpoint cu (best_val={meta.get('best_val_loss')}).", flush=True)
+        return True
+    except Exception as exc:
+        print(f"[WARN] Khong nap duoc checkpoint cu ({exc}) -> huan luyen moi.", flush=True)
+        return False
+
+
 def main():
     with open(CORPUS_PATH, "r", encoding="utf-8-sig") as f:
         text = f.read().replace("\ufeff", "")
@@ -182,17 +226,40 @@ def main():
         return x, y
 
     model = MiniWordGPTv4(len(vocab), block_size=block_size)
+    if os.environ.get("WARM_START", "1") == "1":
+        load_warm_start(model, vocab)
     steps = int(os.environ.get("TRAIN_STEPS", "400"))
-    opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-2)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=2e-4)
+    lr_max, lr_min = 3e-3, 2e-4
+    opt = torch.optim.AdamW(model.parameters(), lr=lr_max, weight_decay=1e-2)
 
-    print(f"[WORD v4] tokens={len(tokens)} | vocab={len(vocab)} | steps={steps}", flush=True)
+    # Che do "huan luyen den 12h dem": chay lien tuc den moc TRAIN_UNTIL roi luu & dung.
+    deadline_ts = parse_train_until(os.environ.get("TRAIN_UNTIL"))
+    sched = None if deadline_ts is not None else torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=lr_min)
     t0 = time.time()
+
+    if deadline_ts is not None:
+        print(f"[WORD v4] tokens={len(tokens)} | vocab={len(vocab)} | huan luyen den {datetime.fromtimestamp(deadline_ts):%Y-%m-%d %H:%M} (~{(deadline_ts - t0) / 60:.1f} phut)", flush=True)
+    else:
+        print(f"[WORD v4] tokens={len(tokens)} | vocab={len(vocab)} | steps={steps}", flush=True)
+
+    def lr_by_time():
+        span = max(1.0, deadline_ts - t0)
+        progress = min(1.0, max(0.0, (time.time() - t0) / span))
+        return lr_min + 0.5 * (lr_max - lr_min) * (1 + math.cos(math.pi * progress))
+
     best_val = float("inf")
     best_step = 0
     best_sd = None
     eval_every = 50
-    for step in range(steps + 1):
+    step = 0
+    while True:
+        if deadline_ts is not None:
+            if time.time() >= deadline_ts:
+                print(f"[TIME] Da den {datetime.fromtimestamp(deadline_ts):%H:%M} (12h dem) -> dung huan luyen.", flush=True)
+                break
+        elif step > steps:
+            break
+
         xb, yb = get_batch("train")
         logits, _ = model(xb)
         loss = F.cross_entropy(logits.view(-1, len(vocab)), yb.view(-1))
@@ -200,8 +267,13 @@ def main():
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
-        sched.step()
-        if step % eval_every == 0 or step == steps:
+        if sched is not None:
+            sched.step()
+        else:
+            for group in opt.param_groups:
+                group["lr"] = lr_by_time()
+
+        if step % eval_every == 0 or (sched is not None and step == steps):
             model.eval()
             with torch.no_grad():
                 vlosses = []
@@ -218,12 +290,13 @@ def main():
                 best_sd = {k: v.detach().clone() for k, v in model.state_dict().items()}
                 marker = " *BEST*"
             print(f"Step {step:4d} | Train: {loss.item():.4f} | Val: {vloss:.4f}{marker} | {round(time.time()-t0,1)}s", flush=True)
+        step += 1
 
     if save_best_only and best_sd is not None:
         model.load_state_dict(best_sd)
         print(f"[BEST] Restored step {best_step} (Val Loss: {best_val:.4f})", flush=True)
     else:
-        print(f"[FINAL] Saved final checkpoint at step {steps} (best val seen: step {best_step} = {best_val:.4f})", flush=True)
+        print(f"[FINAL] Saved final checkpoint at step {step} (best val seen: step {best_step} = {best_val:.4f})", flush=True)
 
     torch.save(model.state_dict(), OUT_PTH)
     with open(OUT_VOCAB, "w", encoding="utf-8") as f:
