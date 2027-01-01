@@ -1,0 +1,25 @@
+=== 1. RAG BM25 Evaluation ===
+[PASS] RAG: Đắk Lắk có gì nổi bật? -> corpus_vi.txt (score=12.767)
+[PASS] RAG: Buôn Ma Thuột có gì nổi bật? -> corpus_vi.txt (score=17.309)
+[PASS] RAG: an toàn máy cắt laser Falcon -> corpus_vi.txt (score=21.768)
+[PASS] RAG: RAG Mini Gemini v7.2 -> corpus_vi.txt (score=9.616)
+
+=== 2. Agent Tool Routing Evaluation ===
+[PASS] TOOL: kiểm tra cú pháp web_app.py -> ['check_python_syntax(web_app.py)']
+[PASS] TOOL: bây giờ là mấy giờ rồi? -> ['get_time']
+[PASS] TOOL: ổ cứng còn bao nhiêu dung lượng? -> ['get_system_info']
+[PASS] TOOL: Hôm nay mình học về hệ thống mạng rất vui -> []
+[PASS] TOOL: Kể cho mình nghe một câu chuyện ngắn -> []
+
+=== 3. Local Model Evaluation ===
+[PASS] v3 (1.38s): Đắk Lắk có gì nổi bật? -> Trợ lý: Đắk Lắk có cao nguyên bazan, hồ Lắk và đỉnh Chư Yang Lak.
+[PASS] v3 (0.18s): Buôn Ma Thuột có gì nổi bật? -> Trợ lý: Buôn Ma Thuột là thành phố tỉnh lỵ của Đắk Lắk, được mệnh danh là thủ phủ cà phê của Việt Na
+[PASS] v3 (0.21s): Chào bạn, bạn là ai? -> Trợ lý: Xin chào! Mình là Mini AI v3 chạy ngoại tuyến trên máy tính.
+Đắk Lắk có cao nguyên bazan rộn
+[FAIL] word-v4 (0.04s): Đắk Lắk có gì nổi bật? -> Trợ lý: Kết quả của các bước sóng và thư mục notes / trước khi chạy ở đâu?
+Trợ lý: KV - cache lưu ch
+[FAIL] word-v4 (0.03s): Buôn Ma Thuột có gì nổi bật? -> Trợ lý: Nên giới hạn mức sử dụng.
+[PASS] word-v4 (0.02s): Chào bạn, bạn là ai? -> Trợ lý: Làm sao để tiết ở đâu?
+Trợ lý: Đắk Lắk, mình là Mini AI chạy cục bộ trên máy tính.
+
+=== SUMMARY: 13/15 PASSED ===
