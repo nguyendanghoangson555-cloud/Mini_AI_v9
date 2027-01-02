@@ -156,6 +156,17 @@ MODES = [
         "num_ctx": 2048,
         "supports_images": False,
     },
+    {
+        "id": "mini_agent",
+        "label": "Mini Agent",
+        "icon": "🧠",
+        "model": "gemini:gemini-3.5-flash-lite",
+        "description": "Agent tự chủ nhiều bước: đọc/tìm/ghi file & chạy lệnh PowerShell (chỉ cho phép trên 127.0.0.1)",
+        "system_prompt": "",
+        "temperature": 0.2,
+        "num_ctx": 3072,
+        "supports_images": False,
+    },
 ]
 
 FALLBACK_MODELS = [
@@ -437,7 +448,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _is_local_request(self):
         client_ip = (self.client_address[0] if self.client_address else "").strip()
-        return client_ip in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+        if client_ip not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+            return False
+        # Requests arriving via Cloudflare Tunnel / reverse proxy connect from
+        # 127.0.0.1 locally, so reject them as non-local if proxy headers exist.
+        for hdr in ("CF-Connecting-IP", "CF-Ray", "X-Forwarded-For", "X-Real-IP", "Forwarded"):
+            if self.headers.get(hdr):
+                return False
+        return True
 
     def _require_local(self):
         if not self._is_local_request():
@@ -799,6 +817,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _handle_chat_stream(self, data):
         requested_model = str(data.get("model") or "").strip()
+        if str(data.get("mode") or "") == "mini_agent":
+            self._handle_mini_agent_stream(data, requested_model)
+            return
         if requested_model == LOCAL_V3_MODEL_ID:
             self._handle_local_stream(data, LOCAL_V3_MODEL_ID, generate_local_v3)
             return
@@ -947,6 +968,81 @@ class Handler(BaseHTTPRequestHandler):
                     conn.close()
                 except Exception:
                     pass
+
+    def _handle_mini_agent_stream(self, data, requested_model):
+        if not self._require_local():
+            return
+        import mini_agent as ma
+
+        raw_msgs = data.get("messages") or []
+        messages = [
+            {"role": m.get("role", "user"), "content": str(m.get("content") or "")}
+            for m in raw_msgs[-16:]
+            if isinstance(m, dict) and str(m.get("content") or "").strip()
+        ]
+        if not messages:
+            self._send_json(400, {"ok": False, "error": "Tin nhắn trống."})
+            return
+
+        model_id = requested_model
+        if not model_id or model_id in (LOCAL_V3_MODEL_ID, WORD_V4_MODEL_ID):
+            model_id = ma.pick_default_model(ma.list_available_models()) or "gemini:gemini-3.5-flash-lite"
+        elif not model_id.startswith(("gemini:", "groq:", "openrouter:", "ollama:")):
+            model_id = f"ollama:{model_id}"
+
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+        t_start = time.time()
+        full_parts = []
+        try:
+            for step in range(1, 7):
+                reply = ma.call_llm(model_id, messages)
+                call = ma.parse_tool_call(reply)
+                if not call:
+                    full_parts.append(reply)
+                    self._write_ndjson_event({"type": "token", "content": reply})
+                    break
+                tname = call["tool"]
+                targs = json.dumps(call.get("args", {}), ensure_ascii=False)
+                step_msg = f"> 🔧 **Bước {step} — `{tname}`** `{targs}`\n"
+                full_parts.append(step_msg)
+                self._write_ndjson_event({"type": "token", "content": step_msg})
+
+                res = ma.exec_tool(ROOT, call, auto_approve=True)
+                preview = res if len(res) <= 300 else res[:300] + "..."
+                res_msg = f"> ✅ `{preview}`\n\n"
+                full_parts.append(res_msg)
+                self._write_ndjson_event({"type": "token", "content": res_msg})
+
+                messages.append({"role": "assistant", "content": json.dumps(call, ensure_ascii=False)})
+                messages.append({"role": "user", "content": f"[KET QUA CONG CU {tname}]\n{res}"})
+            else:
+                warn = "\n⚠️ Đã đạt giới hạn 6 bước gọi công cụ."
+                full_parts.append(warn)
+                self._write_ndjson_event({"type": "token", "content": warn})
+
+            elapsed = max(0.01, round(time.time() - t_start, 2))
+            self._write_ndjson_event({
+                "type": "done",
+                "model": model_id,
+                "source_backend": "mini_agent",
+                "tag": "[AGENT]",
+                "rag_sources": [],
+                "cleaned_content": "".join(full_parts),
+                "elapsed_s": elapsed,
+                "tokens": 0,
+                "tokens_per_sec": None,
+            })
+        except Exception as exc:
+            try:
+                self._write_ndjson_event({"type": "error", "error": f"Lỗi Mini Agent: {exc}"})
+            except Exception:
+                pass
 
     def _handle_cloud_stream(self, data, model_id):
         payload = build_ollama_chat_payload(data)
